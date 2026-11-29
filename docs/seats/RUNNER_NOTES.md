@@ -19,6 +19,9 @@ Anton's go (HF login, model name, email).
 The rigger's queue map (`~/.config/agent-seat-blueprints/rigger/queue.toml`): rna-age has a soft CPU share of 25
 cores on the account's cap; GPU jobs are outside it. GPU jobs go to the preemptible requeue partition on the RTX 2080 Ti 11 GB
 nodes, excluding the A100 nodes; partition and node names only in `slurm/env.local.sh`.
+Only work that resumes from checkpoints goes there (preempted when the owners want the nodes). Anton, 2026-11-29:
+a GPU job that evaluates every N steps adds `; next=<what, at which step, ~HH:MM>` to its comment and keeps it
+current with `scontrol update`, like eta; eta comes from the measured rate, not `?`.
 
 ## Running (2026-11-12 00:27 CET)
 
