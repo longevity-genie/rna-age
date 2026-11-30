@@ -9,8 +9,9 @@ The lead (`docs/seats/LEAD.md`) keeps it. Seeded at the lead's first seating (20
 
 ## RM37 — MCT (Multicellular Transformer) for donor age: frozen read-out, then fine-tuned
 
-**State:** waits until 2026-11-30 (re-check), for MCT's checkpoint on disk: steps (a)/(b) are built; step (c) ran and failed (DECISIONS,
-2026-11-23). The README's Google Drive link asks for a sign-in; Anton was given it on 2026-11-22 to download.
+**State:** blocked: desk #107 (download the weights, ask the authors, or drop steps (a)/(b); default: wait, then drop on
+2026-12-14). Steps (a)/(b) are built; step (c) ran and failed (DECISIONS, 2026-11-23). On 2026-11-30 the checkpoint was
+still not on disk and the README's Google Drive link still answers with a sign-in page.
 **Owner:** lead (code), runner (jobs).
 
 MCT (Wiatrak, Andersson et al., bioRxiv 10.64898/2026.11.14.766251; code github.com/almaan/mct, Apache-2.0) reads one
