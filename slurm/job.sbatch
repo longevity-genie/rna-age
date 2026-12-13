@@ -19,6 +19,8 @@ if [ "${RNA_AGE_JOB_KIND:-cpu}" = gpu ]; then
     while IFS=, read -r idx uuid; do
       idx=$(echo "$idx" | xargs); uuid=$(echo "$uuid" | xargs)
       grep -q "$uuid" <<<"$busy" && continue
+      # A dead card has no process either and would look free: skip one nvidia-smi cannot read.
+      nvidia-smi -i "$idx" --query-gpu=memory.used --format=csv,noheader >/dev/null 2>&1 || continue
       taken=""
       for c in "$claims/$idx".*; do
         [ -e "$c" ] || continue
