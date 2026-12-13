@@ -521,3 +521,19 @@ Desk #9 (https://github.com/longevity-genie/desk/issues/9) closed unanswered, so
 words on it. Nothing is submitted, and RM5 is canceled. Why: scored locally on PRIMO's 16 public tasks, the
 age-tuned BulkFormer matches the original pretrained one (mean difference about −0.006), so a submission would
 show no gain, and it would go out under Anton's account. Rejected: submitting.
+
+## D12 — No letter to the MaxToki authors (2026-12-13)
+
+Desk #37 (https://github.com/longevity-genie/desk/issues/37) reached the end of its term unanswered, so its default
+applies; Anton gave no words on it. Nobody writes to the authors. The draft reports the result as our own reading:
+in our hands, the released model's age does not track the donors' ages on our public blood cohorts, with the exact
+steps we used. Why: it is a minor point in the paper, and the letter would go out in Anton's name. Rejected: the
+lead drafting a letter for Anton to send.
+
+## D13 — Tahoe-x1 is not tested (2026-12-13)
+
+Desk #38 (https://github.com/longevity-genie/desk/issues/38) reached the end of its term unanswered, so its default
+applies; Anton gave no words on it. The paper says two single-cell foundation models were tested. Why: Geneformer
+and our own encoder pretrained on 696,000 cells both lost to summed expression read by a tabular model in all
+seven cohorts, by 0.4 to 2 y. A third model would test the same idea, and at about 3 billion parameters it needs
+extra work to fit on 11 GB cards. Rejected: a frozen test on the same seven cohorts, about a day of GPU time.
