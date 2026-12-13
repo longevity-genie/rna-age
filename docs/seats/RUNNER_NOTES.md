@@ -46,7 +46,7 @@ Nothing. RM1 finished (75f72cd); both GPU slots left free on the lead's word unt
 - `done`: RM1 (three seeds, gap +2.94 y [1.24, 4.74], null 0 of 200; ensembles rebuilt). Which health ensemble is
   reported: the lead's call, asked in #rna-age > plan 2026-11-12.
 - `blocked: Anton`: RM8/RM9 KronLSTM (one pretraining try or stop; default stop); the ablation cancelled on his word.
-- `blocked: Anton`: PRIMO submission (desk); tabular FMs paused.
+- `canceled`: PRIMO submission (D11, desk #9 default, 2026-12-13); tabular FMs paused.
 - `unattended`: report page republished after the next headline change.
 - Every result: edit the kept state report in place (`watchdog.py keep runner rna-age-state '#rna-age>state' FILE`;
   source text kept in the session's scratchpad, rebuilt from STATUS.md); milestones are the lead's.
