@@ -513,10 +513,3 @@ Replications (pre-registered 2026-11-23 by the lead, Anton away, before any down
 
 Outline, methods and figures regenerated from the recorded runs (D4 clean table, D6 health clock, RM10 tests),
 kept private in the repository until Anton decides where it goes.
-
-## RM5 — PRIMO submission
-
-**State:** canceled: desk #9 closed unanswered on 2026-12-12, so its default stands: nothing is submitted · **Owner:** lead
-
-Local scoring done (16 public tasks, no gain over frozen Atlas). Submitting is public and needs Anton's account.
-
