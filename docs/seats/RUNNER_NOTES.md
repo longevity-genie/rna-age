@@ -39,6 +39,7 @@ Nothing. RM1 finished (75f72cd); both GPU slots left free on the lead's word unt
 | the repository's default job limit (`RNA_AGE_TIME`, 4 h) killed three long jobs: size `TIME=` from the measured rate | not a cluster fact | — |
 | jobs starting together on one node race for card 0 (a job shows on its card only after loading data); fixed with a lock and per-card claims in `slurm/job.sbatch` (937866e) | 2026-11-11 05:40 | was on its unchecked list |
 | `scontrol update JobId= Comment=` works on one's own running job; `sacct` keeps no comment | rule came from the rigger | yes |
+| one 2080 Ti node has a dead card (NVML "Unknown Error", 2026-12-13; node and card in the rigger's post, not here): `slurm/job.sbatch` picks the first card with no process and may land there; a probe that skips a card that fails `nvidia-smi -i` was proposed to the lead | found by the rigger | yes |
 
 ## Open items
 
