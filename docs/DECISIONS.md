@@ -505,3 +505,19 @@ the external brain clock.
 I² stays 0. Reading: a third, independent Alzheimer's cohort, defined by neuropathology rather than diagnosis, agrees
 in direction and size with PsychAD and RADC. It is too small to narrow the pooled intervals. The CMV pool has no
 independent replication on disk: HIHA's adult cells duplicate Allen, and its primary donors are children.
+
+## D10 — BulkFormer only where it earns its place (2026-12-11)
+
+Desk #18 (https://github.com/longevity-genie/desk/issues/18) closed unanswered on 2026-12-11, so its default
+applies; Anton gave no words on it. BulkFormer stays in the two models where it helps: the health-aware fine-tune
+(+2.9 y patients-vs-controls gap) and the combined model (9.2 y). A new BulkFormer-only run goes ahead only if it
+beats the plain network on 20,000 genes (10.4 y) on validation by more than run-to-run noise. Why: retrained
+BulkFormer only ties that network (10.3 to 10.4 y), and its frozen embeddings alone are worse (13.7 y). Rejected:
+a week of one GPU on a full 16-layer retrain and more seeds; dropping BulkFormer from new work entirely.
+
+## D11 — No PRIMO leaderboard submission (2026-12-12)
+
+Desk #9 (https://github.com/longevity-genie/desk/issues/9) closed unanswered, so its default applies; Anton gave no
+words on it. Nothing is submitted, and RM5 is canceled. Why: scored locally on PRIMO's 16 public tasks, the
+age-tuned BulkFormer matches the original pretrained one (mean difference about −0.006), so a submission would
+show no gain, and it would go out under Anton's account. Rejected: submitting.
