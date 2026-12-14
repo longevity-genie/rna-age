@@ -548,3 +548,14 @@ use since 2026-11-21 (`sys-gap-meta`, RM33): 5 of 9 pooled predictions hold, amo
 CMV CD8 T cells, and SEA-AD replicated the astrocyte result. Why: most single-cell disease studies have 3–8 donors
 per group and fail a per-study bar, while within-study comparisons keep batch and site differences out. Rejected:
 the per-study bar of 10 matched patient–control pairs.
+
+## D15 — The pretrained Multicellular Transformer is not tested (2026-12-14)
+
+Desk #107 (https://github.com/longevity-genie/desk/issues/107) reached the end of its term unanswered and the weights
+were never downloaded, so its default applies; Anton gave no words on it. RM37's steps (a) (frozen read-out) and (b)
+(fine-tuned) are dropped and recorded as not run; the code stays in `src/rna_age/train/mct.py`. RM37 ends canceled:
+its step (c), the same architecture pretrained from scratch on our data, already failed (7.06 y, 0 of 7 cohorts
+against the 5.23 y clock, DECISIONS 2026-11-23). Why: the weights sit behind a Google sign-in no agent can pass, the
+from-scratch run lost by 1.8 y, and MCT's pretraining data overlaps three of our seven test cohorts, so a win would
+be hard to read. Rejected: Anton downloading the weights; asking the authors in public under his account. The paper
+leaves the pretrained MCT untested.
