@@ -537,3 +537,14 @@ applies; Anton gave no words on it. The paper says two single-cell foundation mo
 and our own encoder pretrained on 696,000 cells both lost to summed expression read by a tabular model in all
 seven cohorts, by 0.4 to 2 y. A third model would test the same idea, and at about 3 billion parameters it needs
 extra work to fit on 11 GB cards. Rejected: a frozen test on the same seven cohorts, about a day of GPU time.
+
+## D14 — Disease controls are scored per disease, by meta-analysis of small studies (2026-12-14)
+
+Desk #39 (https://github.com/longevity-genie/desk/issues/39) closed unanswered, so its default applies; Anton gave no
+words on it. A disease counts as a positive control per disease, not per study: each study compares its patients
+with its own controls, and the studies are pooled by random-effects meta-analysis (study as the random effect);
+studies with at least 3 donors per group count, and per-donor ages may come from a paper's supplement. Already in
+use since 2026-11-21 (`sys-gap-meta`, RM33): 5 of 9 pooled predictions hold, among them Alzheimer's astrocytes and
+CMV CD8 T cells, and SEA-AD replicated the astrocyte result. Why: most single-cell disease studies have 3–8 donors
+per group and fail a per-study bar, while within-study comparisons keep batch and site differences out. Rejected:
+the per-study bar of 10 matched patient–control pairs.
