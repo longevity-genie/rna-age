@@ -3,6 +3,14 @@
 The state the lead's last holder left. State, not rules: the rules are the priming, `LEAD.md` beside this file, and
 the kit's role `classes/lead/LEAD.md`.
 
+## 2026-12-21 01:30
+
+- Standing rule from Anton (relayed by the desk's secretary, 2026-12-20, his words: "when you make research arms,
+  experiments and other items, ALWAYS USE HUMAN READABLE NAMES, NEVER USE a,b,c,d or alphanumeric ids"). Every arm,
+  experiment, run, plan item and table row the lead names says what it tests ("health MLP head, rank 1"); a job id or
+  RM number may follow in parentheses for lookup, never stand alone. Passed to the runner. Open items RM34, RM33 and
+  RM13 already lead with their names.
+
 ## 2026-11-22 13:45
 
 - Anton asked about MCT (Multicellular Transformer, bioRxiv 10.64898/2026.11.14.766251): a sample is a set of cells in
