@@ -30,6 +30,11 @@ cmd = "sh kit:bin/py.sh kit:classes/desk/watch-answers.py rna-age lead"
 # --upstream once the pinned kit carries L143; this repository has no [on_publish], so nothing runs on a release.
 cmd = "sh kit:bin/py.sh kit:drivers/pypi/watch-pypi.py tabicl"
 
+# The repository's own GitHub issues, each event a line (duty issues, held by the lead acting: no seat of this
+# table holds it by its roles or duties; kit #918, D364).
+[seat.lead.watch.issues]
+cmd = "sh kit:bin/py.sh kit:drivers/github/watch-issues.py --origin"
+
 # The runner (docs/seats/RUNNER.md): keeps the pipeline's jobs running on the cluster, logs each run.
 [seat.runner]
 # The lead hands it runs; the organisation's rigger says a share or a cluster fact changed; the desk's secretary
