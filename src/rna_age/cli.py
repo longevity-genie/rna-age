@@ -1315,6 +1315,23 @@ def positive_controls_bulk_labels(
         print(out.group_by("gse", "arm", "condition", "exclude_reason", "counts_source").len().sort("gse", "arm"))
 
 
+@app.command("positive-controls-inventory")
+def positive_controls_inventory() -> None:
+    """RM34 step 4: merge the scan and the three dataset searches into one study list, one row per (study,
+    condition), and roll it up per condition under D14 (a study counts with >= 3 donors per arm; >= 2 such studies
+    make a condition poolable) -> positive_controls_inventory{,_conditions}.parquet. Reads only summary tables."""
+    import polars as pl
+
+    from rna_age.paths import REPO_ROOT
+    from rna_age.positive_controls_inventory import run
+
+    studies, conditions = run(REPO_ROOT / "data" / "output" / "summary")
+    print(f"{studies.height} studies, {conditions.height} conditions, {conditions['poolable'].sum()} poolable")
+    with pl.Config(tbl_rows=30, tbl_width_chars=200, fmt_str_lengths=40):
+        print(conditions.filter("poolable").select(
+            "family", "condition", "n_studies", "n_passing", "case_donors_passing", "control_donors_passing", "assays"))
+
+
 @app.command("positive-controls-scan")
 def positive_controls_scan(
     seed: str = typer.Option(
