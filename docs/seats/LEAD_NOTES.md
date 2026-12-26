@@ -3,6 +3,14 @@
 The state the lead's last holder left. State, not rules: the rules are the priming, `LEAD.md` beside this file, and
 the kit's role `classes/lead/LEAD.md`.
 
+## 2026-12-26 10:45
+
+- Kit pin moved to v0.8.14 (d8a3548). v0.8.15 is held for the daily batch, due 20:10 CET today; the watchdog says when.
+- Second cohorts pre-registered in ROADMAP (30cbf53): T2D muscle bulk GSE202295 (21 vs 17 men, basal sample, headline
+  ensemble test predictions) and Parkinson's in PsychAD (26 PD-only donors vs normal, own stage-0 clocks). Build on
+  `build/rm33-second-cohorts` in `.worktrees/rm33-second-cohorts` (a subagent writing it); then the runner's
+  commands are in the ROADMAP's "Steps" line.
+
 ## 2026-12-26 08:30
 
 - Open plan items, each with a landing ETA (roadmap-check duty, acting): RM33 second cohorts for type 2 diabetes and
