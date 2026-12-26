@@ -37,7 +37,9 @@ SCHEMA = {
     "gse": pl.String, "gsm": pl.String, "donor": pl.String, "arm": pl.String, "condition": pl.String,
     "age_years": pl.Float64, "age_type": pl.String, "sex": pl.String, "tissue": pl.String, "batch": pl.String,
     "assay": pl.String, "counts_source": pl.String, "exclude_reason": pl.String,
+    "timepoint": pl.String, "bmi": pl.Float64,
 }  # fmt: skip
+# ``timepoint`` (lower case) and ``bmi`` are null unless a rule sets them (GSE202295: three biopsies per donor).
 
 
 @dataclass
@@ -131,6 +133,7 @@ DOWN = "Down syndrome (trisomy 21)"
 MASLD = "MASLD (NAFLD)"
 ILD = "interstitial lung disease"
 COPD = "chronic obstructive pulmonary disease"
+T2D = "type 2 diabetes"  # the name of sys_gap's T2D case definition
 # PRF: Progeria Research Foundation, abbreviated so the level does not read like the condition (scan skips those)
 REPOSITORY = {"AG": "Coriell", "GM": "Coriell", "HGADFN": "PRF", "PRF": "PRF"}
 
@@ -225,6 +228,30 @@ def rule_gse47460(s: GeoSample) -> dict:
     return _label(None, None, tissue, s.platform or None, donor, f"disease state {d!r}")
 
 
+def _float(value: str | None) -> float | None:
+    try:
+        return float(value) if value is not None else None
+    except ValueError:
+        return None
+
+
+def rule_gse202295(s: GeoSample) -> dict:
+    """Exercise study, vastus lateralis: ``diagnosis: T2D|NGT`` (normal glucose tolerance), ``timepoint:
+    Basal|Post|Recovery`` (three biopsies around one bout, all kept: the basal one is the unit, the others give
+    test-retest), ``bmi``; donor = ``T2D_001`` from the title ``T2D_001_basal [P7401_101]``."""
+    d = (s.get("diagnosis") or "").strip().lower()
+    m = re.match(r"\s*([A-Za-z0-9]+_\d+)", s.title)
+    donor = m.group(1) if m else None
+    tissue = s.get("tissue") or s.source or "vastus lateralis"
+    tp = (s.get("timepoint") or "").strip().lower() or None
+    extra = {"timepoint": tp, "bmi": _float(s.get("bmi"))}
+    if d == "t2d":
+        return {**_label("case", T2D, tissue, s.instrument or None, donor), **extra}
+    if d == "ngt":
+        return {**_label("normal", "normal", tissue, s.instrument or None, donor), **extra}
+    return {**_label(None, None, tissue, s.instrument or None, donor, f"diagnosis {d!r}"), **extra}
+
+
 RULES: dict[str, Callable[[GeoSample], dict]] = {
     "GSE113957": rule_gse113957,
     "GSE111016": rule_gse111016,
@@ -233,6 +260,7 @@ RULES: dict[str, Callable[[GeoSample], dict]] = {
     "GSE190125": rule_gse190125,
     "GSE135251": rule_gse135251,
     "GSE47460": rule_gse47460,
+    "GSE202295": rule_gse202295,
 }
 NOT_IN_ARCHS4 = ["GSE190125", "GSE135251", "GSE47460"]
 
@@ -251,6 +279,7 @@ def label_series(gse: str, samples: list[GeoSample], counts_source: str) -> pl.D
             "gse": gse, "gsm": s.gsm, "donor": lab["donor"] or s.gsm, "arm": lab["arm"], "condition": lab["condition"],
             "age_years": age, "age_type": age_type, "sex": sex_of(s.get("sex")), "tissue": lab["tissue"],
             "batch": lab["batch"], "assay": assay, "counts_source": counts_source, "exclude_reason": exclude,
+            "timepoint": lab.get("timepoint"), "bmi": lab.get("bmi"),
         })  # fmt: skip
     return pl.DataFrame(rows, schema=SCHEMA)
 

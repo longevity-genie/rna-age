@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import numpy as np
 import polars as pl
 
@@ -397,3 +399,68 @@ def test_age_gene_selection_switch():
     finally:
         sg.GENE_SELECTION = "hvg"
     assert sg.clock_suffix() == ""
+
+
+PD_LABELS = (["normal"] * 50 + ["dementia || Parkinson disease"] * 15 + ["Parkinson disease"] * 8
+             + ["dementia || Alzheimer disease"] * 10 + ["dementia || schizophrenia || Parkinson disease"] * 4
+             + ["dementia || Alzheimer disease || Parkinson disease"] * 2
+             + ["dementia || Parkinson disease || progressive supranuclear palsy"])  # fmt: skip
+
+
+def test_psychad_parkinson_arms_from_labels():
+    pd2, nodem = sys_gap.CONDITIONS[sys_gap.PSYCHAD_PD], sys_gap.CONDITIONS[sys_gap.PSYCHAD_PD_NODEM]
+    labels = ["Parkinson disease", "dementia || Parkinson disease", "DEMENTIA || parkinson disease", "normal",
+              "dementia || Alzheimer disease || Parkinson disease", "dementia || schizophrenia || Parkinson disease",
+              "dementia || Parkinson disease || progressive supranuclear palsy", "dementia", "Alzheimer disease"]  # fmt: skip
+    case, ctrl = arms(pd2, labels)
+    assert case.tolist() == [True, True, True] + [False] * 6
+    assert ctrl.tolist() == [False, False, False, True] + [False] * 5
+    case, _ = arms(nodem, labels)
+    assert case.tolist() == [True] + [False] * 8
+    # the AD definition on the same dataset is untouched; a PD + AD donor stays an AD case there
+    case, _ = arms(sys_gap.CONDITIONS[sys_gap.PSYCHAD], labels)
+    assert case.tolist() == [False] * 4 + [True] + [False] * 3 + [True]
+    counted = [(t, k) for t, k in pd2.predictions if k != "exploratory"]
+    assert counted == [("microglia", "accelerates"), ("microglia - OPC", "accelerates")]
+    assert all(k == "exploratory" for _, k in nodem.predictions)
+    assert sys_gap.PSYCHAD_PD in sys_gap.GUARD_COHORTS and sys_gap.PSYCHAD_PD not in sys_gap.DE_COHORTS
+
+
+def test_cohort_keys_and_tags():
+    assert sys_gap.dataset_of(sys_gap.PSYCHAD_PD) == sys_gap.PSYCHAD
+    assert sys_gap.cohort_tag(sys_gap.PSYCHAD_PD) == "37a17b78-pd"
+    assert sys_gap.cohort_tag(sys_gap.PSYCHAD_PD_NODEM) == "37a17b78-pd-nodementia"
+    assert sys_gap.cohort_tag(sys_gap.PSYCHAD) == "37a17b78" and sys_gap.cohort_tag("terekhova2023") == "terekhova2023"
+    assert sys_gap.dataset_of("terekhova2023") == "terekhova2023"
+
+
+def _pd_cohort(rng: np.random.Generator) -> Cohort:
+    n = len(PD_LABELS)
+    age = rng.uniform(40, 90, n)
+    types = {}
+    for t in ("microglia", "OPC"):
+        idx = np.arange(n)
+        types[t] = (idx, _synthetic_counts(n, rng, age), np.full(n, 100.0))
+    return Cohort(name=sys_gap.PSYCHAD, donors=[f"d{i:03d}" for i in range(n)], person=np.arange(n), age=age,
+                  disease=list(PD_LABELS), sex=list(rng.choice(["male", "female"], n)), batch=None, batch_name=None,
+                  types=types, genes=[f"g{j}" for j in range(60)])  # fmt: skip
+
+
+def test_pd_cohort_reuses_the_ad_runs_folds_and_clocks(monkeypatch):
+    co = _pd_cohort(np.random.default_rng(3))
+    monkeypatch.setattr(sys_gap, "load_cohort", lambda *a, **k: replace(co, types=dict(co.types)))
+    ad = sys_gap.run_cohort(sys_gap.PSYCHAD, n_genes=30, min_controls=20)
+    pd2 = sys_gap.run_cohort(sys_gap.PSYCHAD_PD, n_genes=30, min_controls=20, guards=True)
+    key = ["type", "donor"]
+    a = pl.DataFrame(ad["donor"]).sort(key)
+    p = pl.DataFrame(pd2["donor"]).sort(key)
+    assert a["fold"].to_list() == p["fold"].to_list()  # every donor, controls and PD donors alike
+    assert np.allclose(a["pred"].to_numpy(), p["pred"].to_numpy())  # the same fold models
+    assert set(a["cohort"]) == {"37a17b78"} and set(p["cohort"]) == {"37a17b78-pd"}  # never replace AD rows
+    assert p["is_case"].sum() == 2 * 23 and a["is_case"].sum() == 2 * 12
+    assert p.filter(pl.col("is_control"))["donor"].to_list() == a.filter(pl.col("is_control"))["donor"].to_list()
+    guards = {r["guard"] for r in pd2["guards"]}
+    assert "none" in guards and all(g == "none" or g.startswith("gene_half_") for g in guards)  # no DE guard
+    counted = pl.DataFrame(pd2["predictions"]).filter(pl.col("counted") & (pl.col("guard") != "none"))
+    assert set(counted["type"]) == {"microglia", "microglia - OPC"} and counted["guard"].n_unique() == 10
+    assert {r["condition"] for r in pd2["predictions"]} == {"Parkinson disease"}

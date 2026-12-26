@@ -1178,7 +1178,9 @@ def sc_multitype_cmd(
 @app.command("sys-gap")
 def sys_gap_cmd(
     cohorts: str = typer.Option(
-        "", help="comma-separated cohorts (default: the 7 of D7; 'cmv': Allen + ALTRA; 'more': T2D islets + PD brain)"
+        "",
+        help="comma-separated cohorts (default: the 7 of D7; 'cmv': Allen + ALTRA; 'more': T2D islets + PD brain; "
+        "'pd2': Parkinson's in PsychAD)",
     ),
     n_genes: int = typer.Option(2000, help="most variable genes per type, picked on the training fold"),
     min_cells: int = typer.Option(20, help="cells a donor needs in a type"),
@@ -1193,9 +1195,9 @@ def sys_gap_cmd(
     """RM33 stage 0: per-type ridge clocks on controls, gaps, split-half reliability, shared vs specific, AD contrast."""
     import polars as pl
 
-    from rna_age.train.sys_gap import CMV_COHORTS, COHORTS, LEVELS, MORE_COHORTS, run
+    from rna_age.train.sys_gap import CMV_COHORTS, COHORTS, LEVELS, MORE_COHORTS, PD2_COHORTS, run
 
-    named = {"cmv": CMV_COHORTS, "more": MORE_COHORTS}
+    named = {"cmv": CMV_COHORTS, "more": MORE_COHORTS, "pd2": PD2_COHORTS}
     chosen = named.get(cohorts) or _csv(cohorts) or COHORTS
     levels = LEVELS if level == "both" else (level,)
     if any(lv not in LEVELS for lv in levels):

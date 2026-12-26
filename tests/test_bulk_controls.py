@@ -73,3 +73,71 @@ def test_series_predictions_average_the_members(tmp_path, monkeypatch):
     out = run_predictions("ens", ["a", "b", "c"], "G").sort("sample_id")
     assert out["sample_id"].to_list() == ["a", "b"] and out["pred"].to_list() == [20.0, 30.0]
     assert run_predictions("ens", ["a"], "OTHER").height == 0
+
+
+def _timepoints(rng: np.random.Generator, n: int = 60, shift: float = 3.0) -> pl.DataFrame:
+    """Donors with basal / post / recovery samples, all men; a stable donor trait gives test-retest."""
+    age = rng.uniform(46, 68, n)
+    case = np.arange(n) % 2 == 0
+    bmi = rng.normal(28, 3, n)
+    trait = rng.normal(0, 2, n)
+    rows = []
+    for i in range(n):
+        for k, tp in enumerate(("basal", "post", "recovery")):
+            rows.append({"gse": "GSE202295", "gsm": f"GSM{i:03d}{k}", "donor": f"d{i:03d}",
+                         "arm": "case" if case[i] else "normal", "age_years": age[i], "sex": "male", "batch": None,
+                         "exclude_reason": None, "timepoint": tp, "bmi": bmi[i],
+                         "pred": 20 + 0.5 * age[i] + shift * case[i] + trait[i] + rng.normal(0, 0.7)})  # fmt: skip
+    return pl.DataFrame(rows)
+
+
+def test_t2d_units_basal_and_donor_mean_with_one_sex():
+    tab = _timepoints(np.random.default_rng(4))
+    basal = BulkControl("GSE202295", "type 2 diabetes", "muscle", "clock", "accelerates", "basal",
+                        timepoint="basal", retest=("basal", "recovery"))  # fmt: skip
+    assert bulk_controls.units(basal, tab).height == 60
+    out = score_control(basal, tab, n_boot=200)
+    (t,) = out["type"]
+    assert t["n_donors"] == 60 and t["n_controls"] == 30 and t["n_cases"] == 30
+    assert t["n_test_retest"] == 30 and t["test_retest_r"] > 0.7  # trait SD 2 vs noise 0.7
+    (p,) = out["predictions"]
+    assert p["counted"] and p["verdict"] == "hold" and p["lo"] < 3.0 < p["hi"]
+    assert out["contrast"][0]["covariates"] == "age+age2 (one sex)"
+    mean = BulkControl("GSE202295", "type 2 diabetes", "muscle", "clock", "exploratory", "donor mean",
+                       unit="donor_mean")  # fmt: skip
+    u = bulk_controls.units(mean, tab)
+    assert u.height == 60 and u["donor"].n_unique() == 60
+    d0 = tab.filter(pl.col("donor") == "d000")["pred"].mean()
+    assert abs(u.filter(pl.col("donor") == "d000")["pred"][0] - d0) < 1e-12
+    (pm,) = score_control(mean, tab, n_boot=200)["predictions"]
+    assert not pm["counted"] and pm["lo"] < 3.0 < pm["hi"]
+    bmi = BulkControl("GSE202295", "type 2 diabetes", "muscle", "clock", "exploratory", "basal + BMI",
+                      timepoint="basal", covariates=("bmi",))  # fmt: skip
+    o = score_control(bmi, tab.with_columns(bmi=pl.when(pl.col("donor") == "d001").then(None).otherwise("bmi")),
+                      n_boot=100)  # fmt: skip
+    assert o["contrast"][0]["covariates"].endswith("+bmi") and o["type"][0]["n_donors"] == 59  # no BMI: leaves
+
+
+def test_one_sex_design_leaves_the_case_effect_unchanged():
+    from rna_age.train.sys_gap import case_effect, design
+
+    rng = np.random.default_rng(0)
+    n = 50
+    age, case = rng.uniform(40, 70, n), rng.random(n) < 0.5
+    y = 2.0 * case + 0.1 * age + rng.normal(0, 1, n)
+    X = design(age, np.array(["male"] * n), None, case)
+    a = age - age.mean()
+    X0 = np.column_stack([np.ones(n), case.astype(float), a, a**2])
+    assert np.isclose(case_effect(y, X), case_effect(y, X0))
+    Xc = design(age, np.array(["male"] * n), None, case, covars=age[:, None])
+    assert Xc.shape[1] == X.shape[1] + 1
+
+
+def test_t2d_controls_registered():
+    t2d = [c for c in bulk_controls.CONTROLS if c.gse == "GSE202295"]
+    counted = [c for c in t2d if c.kind == "accelerates"]
+    assert len(counted) == 1 and counted[0].clock == bulk_controls.HEADLINE and counted[0].timepoint == "basal"
+    assert counted[0].condition == "type 2 diabetes" and counted[0].retest == ("basal", "recovery")
+    assert {c.subset for c in t2d if c.clock == bulk_controls.HEADLINE} == {"basal", "donor mean", "basal + BMI"}
+    assert any(c.clock == bulk_controls.ATLAS_PAIR for c in t2d)
+    assert len({(c.gse, c.clock, c.subset) for c in bulk_controls.CONTROLS}) == len(bulk_controls.CONTROLS)

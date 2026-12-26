@@ -12,6 +12,11 @@ Pre-registered in ROADMAP RM33 ("Four more controls", 2026-11-20). Per control (
    scored as exploratory, never counted.
 
 Rows go to the sys_gap tables with ``level`` ``bulk`` and ``cohort`` = the series (cohort-scoped replacement).
+
+Series with several samples per donor (GSE202295, T2D muscle, pre-registered 2026-12-26: basal, post and recovery
+biopsies) pick their unit in the control: one ``timepoint``, or the mean prediction over a donor's samples
+(``unit="donor_mean"``); ``covariates`` adds numeric label columns (BMI) to the regression; ``retest`` gives the type
+row the test-retest reliability (Pearson r of two timepoints' gaps on the unit's control line, control donors).
 """
 
 from __future__ import annotations
@@ -46,8 +51,13 @@ class BulkControl:
     min_age: float | None = None  # inclusive
     max_age: float | None = None  # exclusive
     batch: bool = False
+    timepoint: str | None = None  # keep only samples of this timepoint (labels' ``timepoint``, lower case)
+    unit: str = "sample"  # "sample", or "donor_mean": a donor's mean prediction over its kept samples
+    covariates: tuple[str, ...] = ()  # numeric label columns added to the regression (samples without one leave)
+    retest: tuple[str, str] | None = None  # (timepoint a, timepoint b): test-retest r on the type row
 
 
+T2D_MUSCLE = dict(gse="GSE202295", condition="type 2 diabetes", system="muscle")
 CONTROLS = (
     BulkControl("GSE190125", "Down syndrome", "blood", ATLAS_PAIR, "accelerates", "adults", min_age=18, batch=True),
     BulkControl("GSE190125", "Down syndrome", "blood", ATLAS_PAIR, "exploratory", "children", max_age=18, batch=True),
@@ -55,7 +65,14 @@ CONTROLS = (
     BulkControl("GSE167186", "sarcopenia", "muscle", HEADLINE, "accelerates"),
     BulkControl("GSE111016", "sarcopenia", "muscle", ATLAS_PAIR, "exploratory"),
     BulkControl("GSE167186", "sarcopenia", "muscle", ATLAS_PAIR, "exploratory"),
-)
+    # second T2D cohort (ROADMAP RM33, 2026-12-26): one unit per donor, the basal biopsy; all donors are men
+    BulkControl(**T2D_MUSCLE, clock=HEADLINE, kind="accelerates", subset="basal", timepoint="basal",
+                retest=("basal", "recovery")),
+    BulkControl(**T2D_MUSCLE, clock=HEADLINE, kind="exploratory", subset="donor mean", unit="donor_mean"),
+    BulkControl(**T2D_MUSCLE, clock=HEADLINE, kind="exploratory", subset="basal + BMI", timepoint="basal",
+                covariates=("bmi",)),
+    BulkControl(**T2D_MUSCLE, clock=ATLAS_PAIR, kind="exploratory", subset="basal", timepoint="basal"),
+)  # fmt: skip
 
 
 def labels(gse: str, lab: pl.DataFrame | None = None) -> pl.DataFrame:
@@ -90,11 +107,43 @@ def train_overlap(sample_ids: list[str]) -> int:
     return s.filter(pl.col("sample_id").is_in(sample_ids) & (pl.col("split") == "train")).height
 
 
+def units(spec: BulkControl, tab: pl.DataFrame) -> pl.DataFrame:
+    """The control's units from ``tab`` (labels joined with ``pred``): its timepoint, or donor means."""
+    t = tab
+    if spec.timepoint is not None:
+        t = t.filter(pl.col("timepoint").str.to_lowercase() == spec.timepoint)
+    if spec.unit == "donor_mean":
+        t = t.with_columns(pl.col("donor").fill_null(pl.col("gsm"))).sort("gsm")
+        rest = [c for c in t.columns if c not in ("donor", "pred")]
+        t = t.group_by("donor", maintain_order=True).agg(pl.col("pred").mean(), *(pl.col(c).first() for c in rest))
+    elif spec.unit != "sample":
+        raise ValueError(f"unit {spec.unit!r}")
+    for c in spec.covariates:
+        t = t.filter(pl.col(c).is_not_null())
+    return t
+
+
+def retest_r(tab: pl.DataFrame, a: str, b: str, intercept: float, slope: float, min_n: int = 5) -> tuple[float, int]:
+    """Pearson r between control donors' gaps at timepoints ``a`` and ``b`` on one control line; (r, n donors), NaN
+    below ``min_n``."""
+    ctrl = tab.filter(pl.col("arm") == "normal").with_columns(
+        gap=pl.col("pred") - intercept - slope * pl.col("age_years"), tp=pl.col("timepoint").str.to_lowercase()
+    )
+    pair = ctrl.filter(pl.col("tp") == a).select("donor", ga="gap").join(
+        ctrl.filter(pl.col("tp") == b).select("donor", gb="gap"), on="donor"
+    )  # fmt: skip
+    n = pair.unique("donor").height
+    if n < min_n or not np.isfinite(slope) or pair.height != n:
+        return float("nan"), n
+    return float(np.corrcoef(pair["ga"].to_numpy(), pair["gb"].to_numpy())[0, 1]), n
+
+
 def score_control(
     spec: BulkControl, tab: pl.DataFrame, n_train: int = 0, n_boot: int = 2000, seed: int = 0
 ) -> dict[str, list[dict]]:
-    """Type, contrast and prediction rows for one control from ``tab`` (labels joined with ``pred``)."""
-    t = tab
+    """Type, contrast and prediction rows for one control from ``tab`` (labels joined with ``pred``; every
+    timepoint, :func:`units` picks the control's)."""
+    t = units(spec, tab)
     if spec.min_age is not None:
         t = t.filter(pl.col("age_years") >= spec.min_age)
     if spec.max_age is not None:
@@ -122,14 +171,21 @@ def score_control(
     else:
         a = b = sd = r = mae = np.nan
     status = "ok" if ok_line and b > 0 else ("unmeasured: < 10 controls" if not ok_line else "slope <= 0")
+    retest = {}
+    if spec.retest is not None:
+        rr, nr = retest_r(tab, *spec.retest, intercept=float(a), slope=float(b))
+        retest = {"test_retest_r": rr, "n_test_retest": nr, "test_retest": " vs ".join(spec.retest)}
     type_rows = [{**extra, "type": spec.system, "n_donors": len(pid), "n_controls": int(ctrl.sum()),
                   "n_cases": int(case.sum()), "slope": float(b), "intercept": float(a), "resid_sd": sd,
-                  "r_age": r, "mae_controls": mae, "status": status}]  # fmt: skip
+                  "r_age": r, "mae_controls": mae, "status": status, **retest}]  # fmt: skip
+    covars = t.select(spec.covariates).to_numpy().astype(float) if spec.covariates else None
     rows: list[dict] = []
     if case.sum() and ctrl.sum():
         rows = contrast({spec.system: pred}, age, sex, batch, case, ctrl, person, [], n_boot=n_boot, seed=seed,
-                        per_slope=False)  # fmt: skip
-    cov = "age+age2+sex" + ("+batch" if spec.batch else "")
+                        per_slope=False, covars=covars)  # fmt: skip
+    # one sex only (GSE202295: all men): no sex term in effect (the constant column changes no case effect)
+    cov = ("age+age2" + ("+sex" if len(set(sex)) > 1 else " (one sex)") + ("+batch" if spec.batch else "")
+           + "".join(f"+{c}" for c in spec.covariates))  # fmt: skip
     contrast_rows = [{**extra, **r, "status": status, "covariates": cov, "beyond_ci": bool(r["lo"] > 0 or r["hi"] < 0)}
                      for r in rows]  # fmt: skip
     cd = CaseDef(spec.condition, predictions=((spec.system, kind),))

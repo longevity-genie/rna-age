@@ -46,6 +46,8 @@ pair scored hold / fail / inconclusive in ``sys_gap_predictions`` (per guard in 
 More controls (ROADMAP RM33, pre-registration of 2026-11-20): T2D islets (e51bae9a; islet classes in ``PANCREAS``) and
 Parkinson disease (d3cb449b; five regions per donor summed into one unit, ``POOL_TISSUES``; ``Brain_bank`` from the
 donor metadata as batch, ``DONOR_BATCH``); bulk controls in ``rna_age.train.bulk_controls``.
+Second cohorts (ROADMAP RM33, pre-registration of 2026-12-26): Parkinson disease in PsychAD (``PSYCHAD_PD``, rows
+tagged ``37a17b78-pd``; ``PSYCHAD_PD_NODEM`` exploratory), scored by PsychAD's own stage-0 clocks.
 Levels (``level``): ``coarse`` (the classes above) or ``fine`` (the dataset's own labels named in ``FINE``, each its
 own system; case definitions in ``CONDITIONS_FINE``; gene-half guard only). Every table carries ``level``; at the fine
 level ``sys_gap_composition`` gives each label's share of its coarse class, case minus control, adjusted like the
@@ -154,17 +156,38 @@ PD = CaseDef(
                  *((t, "exploratory") for t in ("astrocyte", "oligodendrocyte", "OPC", "excitatory neuron",
                                                 "inhibitory neuron", "vascular"))),
 )  # fmt: skip
+# Second Parkinson's cohort (ROADMAP RM33, second cohorts pre-registered 2026-12-26): PsychAD's own stage-0 clocks.
+# Cases carry only Parkinson disease, with or without "dementia" (labels are " || "-joined, matched lower case);
+# donors who also carry AD, schizophrenia, PSP, ... leave the contrast; controls ``normal``. A second condition on one
+# dataset is its own cohort key ``<dataset id>:<name>`` (rows tagged ``<first 8>-<name>``), so its rows never replace
+# the dataset's AD rows; the controls, and so the folds, fold models and seed, are those of the AD run.
+PSYCHAD = "37a17b78-4864-4a42-b67b-31c00962795a"
+PSYCHAD_PD = f"{PSYCHAD}:pd"
+PSYCHAD_PD_NODEM = f"{PSYCHAD}:pd-nodementia"  # exploratory: Parkinson disease as the only label (7 donors)
+PD2_COHORTS = (PSYCHAD_PD, PSYCHAD_PD_NODEM)
+_PD2_OTHER = ("astrocyte", "oligodendrocyte", "OPC", "excitatory neuron", "inhibitory neuron", "vascular")
+PD2 = CaseDef(
+    "Parkinson disease", r"^(dementia \|\| )?parkinson disease$", pairs=PD.pairs,
+    predictions=(("microglia", "accelerates"), ("microglia - OPC", "accelerates"),
+                 *((t, "exploratory") for t in _PD2_OTHER)),
+)  # fmt: skip
+PD2_NODEM = replace(
+    PD2, name="Parkinson disease (no dementia label)", disease_rx=r"^parkinson disease$",
+    predictions=tuple((t, "exploratory") for t in ("microglia", "microglia - OPC", *_PD2_OTHER)),
+)  # fmt: skip
 # Case definitions per cohort. Disease-label conditions: controls are ``normal``; donors with any other label (other
 # dementias, schizophrenia, ...) are left out of the contrast. A donor whose labels include Alzheimer disease among
 # others counts as AD.
 CONDITIONS = {
-    "37a17b78-4864-4a42-b67b-31c00962795a": CaseDef("Alzheimer disease", r"alzheimer disease"),
+    PSYCHAD: CaseDef("Alzheimer disease", r"alzheimer disease"),
     "5e57cd50-8e42-42d6-940d-5c1660d06864": CaseDef("Alzheimer disease", r"alzheimer disease"),
     "218acb0f-9f2f-4f76-b90b-15a4b7c7f629": CaseDef("systemic lupus erythematosus", r"systemic lupus erythematosus"),
     ALLEN: CMV,
     ALTRA: CMV,
     T2D_ISLETS: T2D,
     PD_BRAIN: PD,
+    PSYCHAD_PD: PD2,
+    PSYCHAD_PD_NODEM: PD2_NODEM,
 }
 # Cohorts whose units are a donor's regions pooled: each type's counts summed over the donor's tissues.
 POOL_TISSUES = (PD_BRAIN,)
@@ -174,7 +197,7 @@ DONOR_BATCH = {PD_BRAIN: "Brain_bank"}
 PERSON_COLUMNS = {ALLEN: "subject.subjectGuid", ALTRA: "subject.subjectGuid"}
 BAR_COHORT = "37a17b78-4864-4a42-b67b-31c00962795a"
 # --guards runs here; leave-DE-genes-out only where DE_COHORTS names a source
-GUARD_COHORTS = (BAR_COHORT, ALLEN, PD_BRAIN)
+GUARD_COHORTS = (BAR_COHORT, ALLEN, PD_BRAIN, PSYCHAD_PD)
 # Independent cohorts for the leave-DE-genes-out guard (same condition, never the bar cohort itself).
 DE_COHORTS = {
     BAR_COHORT: ("5e57cd50-8e42-42d6-940d-5c1660d06864", "cff99df2-4904-44f7-9173-ff837f95606e"),
@@ -243,6 +266,19 @@ CONDITIONS_FINE = {ALLEN: CMV_FINE}  # level "fine": a cohort without an entry h
 
 def case_def(dataset_id: str, level: str = "coarse") -> CaseDef | None:
     return (CONDITIONS if level == "coarse" else CONDITIONS_FINE).get(dataset_id)
+
+
+def dataset_of(cohort: str) -> str:
+    """The dataset behind a cohort key (``<dataset id>[:<condition name>]``)."""
+    return cohort.split(":", 1)[0]
+
+
+def cohort_tag(cohort: str) -> str:
+    """The ``cohort`` value of a cohort key's rows: the dataset id's first 8 characters (other names as they are),
+    then ``-<condition name>`` for a second condition on the dataset."""
+    d, _, name = cohort.partition(":")
+    base = d[:8] if len(d) == 36 else d
+    return f"{base}-{name}" if name else base
 
 
 # ---------------------------------------------------------------- data
@@ -580,13 +616,19 @@ def one_factor(Z: np.ndarray, fit: np.ndarray) -> dict[str, np.ndarray]:
 # ---------------------------------------------------------------- contrast
 
 
-def design(age: np.ndarray, sex: np.ndarray, batch: np.ndarray | None, case: np.ndarray) -> np.ndarray:
-    """[1, case, age, age², male, batch dummies (first level dropped)]; age centred for conditioning."""
+def design(
+    age: np.ndarray, sex: np.ndarray, batch: np.ndarray | None, case: np.ndarray, covars: np.ndarray | None = None
+) -> np.ndarray:
+    """[1, case, age, age², male, batch dummies (first level dropped), numeric covariates (columns of ``covars``)];
+    age centred for conditioning. A constant column (one sex only) is collinear with the intercept: the least-squares
+    case effect (minimum-norm solution) is unchanged by it."""
     a = age - age.mean()
     cols = [np.ones(len(age)), case.astype(float), a, a**2, (sex == "male").astype(float)]
     if batch is not None:
         for lev in np.unique(batch)[1:]:
             cols.append((batch == lev).astype(float))
+    if covars is not None:
+        cols += list(np.asarray(covars, dtype=float).reshape(len(age), -1).T)
     return np.column_stack(cols)
 
 
@@ -595,8 +637,9 @@ def case_effect(y: np.ndarray, X: np.ndarray) -> float:
 
 
 def _deltas(
-    preds: dict[str, np.ndarray], idx: np.ndarray, age, sex, batch, case, ctrl, inside, per_slope: bool = True
-) -> dict[str, tuple[float, float]]:
+    preds: dict[str, np.ndarray], idx: np.ndarray, age, sex, batch, case, ctrl, inside, per_slope: bool = True,
+    covars: np.ndarray | None = None,
+) -> dict[str, tuple[float, float]]:  # fmt: skip
     """Per type, on the rows ``idx`` (a person resample): (delta years, delta z) with the control line refitted.
     ``per_slope``: years of acceleration (gap / slope); else the gap itself, in predicted years."""
     out = {}
@@ -610,7 +653,8 @@ def _deltas(
         sd = (p[c] - a - b * age[c]).std(ddof=2)
         rr = r[inside[r]]
         gap = p[rr] - a - b * age[rr]
-        X = design(age[rr], sex[rr], None if batch is None else batch[rr], case[rr])
+        X = design(age[rr], sex[rr], None if batch is None else batch[rr], case[rr],
+                   None if covars is None else covars[rr])  # fmt: skip
         dz = case_effect(gap / sd, X)
         if per_slope:
             out[t] = (case_effect(gap / b, X) if b > 0 else np.nan, dz)
@@ -631,15 +675,17 @@ def contrast(
     n_boot: int = 2000,
     seed: int = 0,
     per_slope: bool = True,
+    covars: np.ndarray | None = None,
 ) -> list[dict]:
     """Case minus control acceleration per type (and per pair of types: first minus second) with a person-bootstrap
     95 % CI. Rows outside the arms' common age range are kept for the control line but not in the regression.
-    ``per_slope=False`` (bulk): the gap in predicted years, not divided by the control line's slope."""
+    ``per_slope=False`` (bulk): the gap in predicted years, not divided by the control line's slope. ``covars``:
+    numeric covariates (rows × k) added to the regression (bulk, e.g. BMI)."""
     use = case | ctrl
     lo_age, hi_age = max(age[case].min(), age[ctrl].min()), min(age[case].max(), age[ctrl].max())
     inside = use & (age >= lo_age) & (age <= hi_age)
     idx = np.flatnonzero(use)
-    point = _deltas(preds, idx, age, sex, batch, case, ctrl, inside, per_slope)
+    point = _deltas(preds, idx, age, sex, batch, case, ctrl, inside, per_slope, covars)
     persons = np.unique(person[idx])
     rows_of = {p: idx[person[idx] == p] for p in persons}
     rng = np.random.default_rng(seed)
@@ -647,7 +693,7 @@ def contrast(
     for _ in range(n_boot):
         pick = rng.choice(persons, len(persons))
         rows = np.concatenate([rows_of[p] for p in pick])
-        boots.append(_deltas(preds, rows, age, sex, batch, case, ctrl, inside, per_slope))
+        boots.append(_deltas(preds, rows, age, sex, batch, case, ctrl, inside, per_slope, covars))
     out = []
 
     def ci(v, q=2.5):
@@ -911,7 +957,7 @@ def run_guards(
     cd: CaseDef | None = None,
 ) -> tuple[list[dict], pl.DataFrame | None]:  # fmt: skip
     """Leave-DE-genes-out and gene-half clocks on the plain run's folds; each guard's contrast with the same seed."""
-    tag = co.name[:8] if len(co.name) == 36 else co.name
+    tag = cohort_tag(co.name)
     nd, types = len(co.donors), list(res)
     cd = cd if cd is not None else CONDITIONS[co.name]
     with_de = co.name in DE_COHORTS
@@ -989,23 +1035,27 @@ def run_guards(
 
 
 def run_cohort(
-    dataset_id: str, n_genes: int = 2000, min_cells: int = 20, min_controls: int = 20, seed: int = 0,
+    cohort: str, n_genes: int = 2000, min_cells: int = 20, min_controls: int = 20, seed: int = 0,
     guards: bool = False, level: str = "coarse",
 ) -> dict[str, list[dict]]:  # fmt: skip
+    """One cohort key (a dataset id, or ``<dataset id>:<name>`` for a second condition on a dataset: same donors,
+    controls and random draws, so the same folds and clocks; only the case definition and the row tag differ)."""
+    dataset_id = dataset_of(cohort)
     co = load_cohort(dataset_id, min_cells, by_donor=dataset_id in POOL_TISSUES, level=level)
-    cd = case_def(dataset_id, level)
+    co.name = cohort  # guards read the case definition and DE sources by the cohort key
+    cd = case_def(cohort, level)
     case_all, ctrl_all = arms(cd, co.disease, co.obs.get(cd.column) if cd is not None and cd.column else None)
     visits = dataset_id in PERSON_COLUMNS  # elsewhere a person's units are tissues or pooled samples: all kept
     # repeat visits leave clock and contrast, kept for test-retest
     primary = first_visits(co.person, co.age) if visits else np.ones(len(co.donors), dtype=bool)
     case_all, ctrl_all = case_all & primary, ctrl_all & primary
-    tag = dataset_id[:8] if len(dataset_id) == 36 else dataset_id
+    tag = cohort_tag(cohort)
     log.info("%s: %d donors (%d persons, %d repeat visits; %d controls, %d cases), types %s", tag, len(co.donors),
              len(np.unique(co.person)), (~primary).sum(), ctrl_all.sum(), case_all.sum(), list(co.types))  # fmt: skip
     rng = np.random.default_rng(seed)
     nd = len(co.donors)
     res: dict[str, dict] = {}
-    with_guards = guards and dataset_id in GUARD_COHORTS and cd is not None
+    with_guards = guards and cohort in GUARD_COHORTS and cd is not None
     logx: dict[str, np.ndarray] = {}
     for t, (idx, C, nc) in co.types.items():
         ctrl = ctrl_all[idx]
@@ -1096,7 +1146,7 @@ def run_cohort(
             contrast_rows.append({"cohort": tag, "condition": cond, **r, "status": st, "covariates": cov,
                                   "n_other_excluded": n_other, "beyond_ci": bool(r["lo"] > 0 or r["hi"] < 0)})  # fmt: skip
         bar = predictions_pass(cd, rows) if cd.predictions else bar_passes(rows)
-        if dataset_id == BAR_COHORT:
+        if cohort == BAR_COHORT:
             log.info("%s go/no-go bar: %s", tag, "PASS" if bar else "FAIL")
         status_of = {t: res[t]["status"] for t in types}
 
@@ -1110,7 +1160,7 @@ def run_cohort(
                       "slope": res[r["type"]]["slope"] if r["type"] in res else np.nan,
                       "n_candidate_genes": len(co.genes) if r["type"] in res else -1, "n_dropped_donors": 0,
                       "de_source": "", "bar_pass": bar} for r in rows]  # fmt: skip
-            if level != "coarse" and dataset_id in DE_COHORTS:  # DE per system comes from coarse cohorts only
+            if level != "coarse" and cohort in DE_COHORTS:  # DE per system comes from coarse cohorts only
                 raise NotImplementedError("leave-DE-genes-out guard at the fine level")
             more, de = run_guards(co, res, logx, case, ctrl_all, batch, pairs, n_genes, min_cells, seed, cd)
             extra = {"cohort": tag, "condition": cond, "covariates": cov, "n_other_excluded": n_other}

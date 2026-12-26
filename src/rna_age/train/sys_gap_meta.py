@@ -44,7 +44,11 @@ POOLS = (
          (("ff4235bb", ("own", "external:blood")), ("789ad837", ("own", "external:blood"))),
          (("CD8 T", "accelerates"), ("CD4 T", "accelerates"), ("CD8 T - monocyte", "accelerates"),
           ("monocyte", "no_acceleration"), ("B", "no_acceleration"))),
-    Pool("sarcopenia", (("GSE111016", (BULK_HEADLINE,)), ("GSE167186", (BULK_HEADLINE,))),
+    # RM33 second Parkinson's cohort (pre-registered 2026-12-26): the first cohort on external clocks, PsychAD's
+    # Parkinson's donors on PsychAD's own stage-0 clocks (cohort tag of sys_gap.PSYCHAD_PD)
+    Pool("Parkinson disease", (("d3cb449b", ("external:brain",)), ("37a17b78-pd", ("own",))),
+         (("microglia", "accelerates"), ("microglia - OPC", "accelerates"))),
+    Pool("sarcopenia",(("GSE111016", (BULK_HEADLINE,)), ("GSE167186", (BULK_HEADLINE,))),
          (("muscle", "accelerates"),), level="bulk"),
 )  # fmt: skip
 

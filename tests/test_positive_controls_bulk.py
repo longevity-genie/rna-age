@@ -153,3 +153,27 @@ def test_add_ncbi_targets_keeps_rows(tmp_path, monkeypatch):
     monkeypatch.setattr(ncbi_geo, "TARGETS", path)
     out = pb.add_ncbi_targets(["GSE2", "GSE3"])
     assert out.rows() == [("GSE1", "crosscheck"), ("GSE2", "not_in_archs4"), ("GSE3", "positive_control")]
+
+
+def test_gse202295_t2d_muscle_timepoints_and_bmi():
+    hi = {**SEQ, "instrument_model": "Illumina HiSeq 2500"}
+    df = _labels(
+        "GSE202295",
+        ("GSM1", "T2D_001_basal [P7401_101]", ["diagnosis: T2D", "timepoint: Basal", "Sex: Male", "age: 64",
+                                               "bmi: 30.3", "hba1c: 45", "tissue: Vastus Lateralis"], hi),
+        ("GSM2", "T2D_001_recovery [P7401_103]", ["diagnosis: T2D", "timepoint: Recovery", "Sex: Male", "age: 64",
+                                                  "bmi: 30.3", "hba1c: 45", "tissue: Vastus Lateralis"], hi),
+        ("GSM3", "NGT_001_post [P7401_202]", ["diagnosis: NGT", "timepoint: Post", "Sex: Male", "age: 58",
+                                              "bmi: 26.1", "hba1c: 36", "tissue: Vastus Lateralis"], hi),
+        ("GSM4", "IGT_002_basal [P7401_301]", ["diagnosis: IGT", "timepoint: Basal", "Sex: Male", "age: 60"], hi),
+    )  # fmt: skip
+    assert df["arm"].to_list() == ["case", "case", "normal", None]
+    assert df["condition"].to_list()[:3] == ["type 2 diabetes", "type 2 diabetes", "normal"]
+    assert df["donor"].to_list() == ["T2D_001", "T2D_001", "NGT_001", "IGT_002"]
+    assert df["timepoint"].to_list() == ["basal", "recovery", "post", "basal"]
+    assert df["bmi"].to_list()[:3] == [30.3, 30.3, 26.1] and df["bmi"][3] is None
+    assert df["age_years"].to_list() == [64.0, 64.0, 58.0, 60.0] and set(df["sex"].to_list()) == {"male"}
+    assert df["exclude_reason"].to_list() == [None, None, None, "diagnosis 'igt'"]
+    assert df["tissue"][0] == "Vastus Lateralis" and "GSE202295" in pb.RULES and "GSE202295" not in pb.NOT_IN_ARCHS4
+    other = _labels("GSE111016", ("GSM9", "Sample 1", ["sarcopenia status: no", "age (yr): 69"], SEQ))
+    assert other["timepoint"][0] is None and other["bmi"][0] is None  # other series: null

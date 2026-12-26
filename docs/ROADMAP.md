@@ -385,7 +385,7 @@ before any gap was computed; only arm sizes, ages, labels, timepoints and splits
     reported as inconclusive.
 - **Parkinson's disease, dorsolateral prefrontal cortex single cell (PsychAD 37a17b78).**
   - Cases: donors whose labels are only Parkinson's disease, with or without "dementia" (26: 7 and 19). Donors who also
-    carry Alzheimer's disease, schizophrenia or progressive supranuclear palsy leave (6). Controls: `normal`. Donors with
+    carry Alzheimer's disease, schizophrenia or progressive supranuclear palsy leave (7: 4 schizophrenia, 2 AD, 1 PSP; first written as 6, corrected before any run). Controls: `normal`. Donors with
     binned ages leave clock line and contrast, as in stage 0.
   - Donors: PsychAD shares none with the first Parkinson's cohort (d3cb449b, five regions, other brain banks).
   - Clock: PsychAD's own stage-0 clocks, the same folds, fold models and bootstrap draws as the Alzheimer's run. Each
