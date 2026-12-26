@@ -53,9 +53,12 @@ GSE114007 (OA: 5 pairs, controls young), GSE135251 (MASLD: no ages in GEO, NCBI 
 
 ## RM33 — System-level age gaps: which cell types or tissues make a person look older
 
-**State:** unattended, ETA 2026-12-30 for the Down syndrome blood run (a GPU job for the runner; the last
-one-cohort condition on disk); the CMV replication is parked until an adult CMV cohort with exact ages turns up, checked
-when RM34's inventory is merged and at each later dataset search by the lead; next: per-condition pooling with RM34 (z rescoring done 2026-11-21, decided nothing new; design A; stage 0 run, a601870; its two guards run 2026-11-14, `sys-gap --guards`; CMV run 2026-11-14: CD8 T holds, B fails reproducibly; four more controls run 2026-11-20: T2D, PD, sarcopenia inconclusive, Down syndrome awaits a GPU job; external clocks run 2026-11-20: all 9 counted inconclusive, Allen's B / NK findings clock-dependent) · **Owner:** lead
+**State:** unattended, ETA 2027-01-06 for second cohorts of type 2 diabetes and Parkinson's disease, picked from
+RM34's inventory (26 and 33 studies there pass D14's bar), pre-registered here before any run, then downloaded by the
+runner and scored (correction 2026-12-26: the Down syndrome blood run the 2026-12-25 ETA named was done on
+2026-11-20 and holds, +11.7 y; the state line had not said so); the CMV replication is parked until an adult CMV
+cohort independent of Allen and ALTRA turns up (the inventory's three passing CMV sets are CELLxGENE's, to check
+against those two), checked at each dataset search by the lead; next: per-condition pooling with RM34 (z rescoring done 2026-11-21, decided nothing new; design A; stage 0 run, a601870; its two guards run 2026-11-14, `sys-gap --guards`; CMV run 2026-11-14: CD8 T holds, B fails reproducibly; four more controls run 2026-11-20: T2D, PD, sarcopenia inconclusive, Down syndrome run 2026-11-20, holds; external clocks run 2026-11-20: all 9 counted inconclusive, Allen's B / NK findings clock-dependent) · **Owner:** lead
 
 Review (2026-11-13; a design agent wrote three designs, two separate reviewers judged them on our data and cluster):
 A labelled cell types 6/10 validity, 8/10 feasibility; B label-free groups on our encoder 4/4 (encoder never saw brain,
@@ -403,7 +406,7 @@ Replications (pre-registered 2026-11-23 by the lead, Anton away, before any down
 ## RM13 — A manuscript draft of the results (plan line 5)
 
 **State:** unattended, ETA 2027-01-08 for draft v0.2 (prose for every section, methods from the code, seven
-figures each from its own script; about 25% ready on 2026-12-23); after RM33's Down syndrome result (default of desk
+figures each from its own script; about 25% ready on 2026-12-23); after RM33's second cohorts (default of desk
 #23 applied 2026-11-13; draft v0.1 kept outside git, the repository being public; where it goes: desk #23) · **Owner:** lead
 
 Outline, methods and figures regenerated from the recorded runs (D4 clean table, D6 health clock, RM10 tests),
