@@ -9,9 +9,10 @@ The lead (`docs/seats/LEAD.md`) keeps it. Seeded at the lead's first seating (20
 
 ## RM33 — System-level age gaps: which cell types or tissues make a person look older
 
-**State:** unattended, ETA 2027-01-06 for a decision on a better-powered Parkinson's cohort: the lead checks whether
-the ASAP brain atlas (8 regions, substantia nigra included) is open to download and how many donors it has, then
-pre-registers it or closes the question. Second cohorts of type 2 diabetes and Parkinson's disease were scored on
+**State:** blocked: desk #265 (deadline 2027-01-06), whether to request access to the one better-powered Parkinson's
+cohort: Voet/Aerts postmortem midbrain and cingulate cortex, 75 patients and 114 controls, controlled access through
+the ASAP CRN Cloud (the 8-region ASAP atlas is controlled too and smaller, 18 vs 20). Default: Parkinson's closes as
+inconclusive. Second cohorts of type 2 diabetes and Parkinson's disease were scored on
 2026-12-26 (pre-registered 30cbf53, built 4777c96, run f488f7b): both inconclusive, neither fails; see "Outcome" under
 "Second cohorts" below (correction 2026-12-26: the Down syndrome blood run the 2026-12-25 ETA named was done on
 2026-11-20 and holds, +11.7 y; the state line had not said so); the CMV replication is parked until an adult CMV

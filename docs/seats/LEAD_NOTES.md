@@ -3,6 +3,13 @@
 The state the lead's last holder left. State, not rules: the rules are the priming, `LEAD.md` beside this file, and
 the kit's role `classes/lead/LEAD.md`.
 
+## 2026-12-26 12:15
+
+- Second cohorts scored (f488f7b), outcome in ROADMAP (e23d481): T2D muscle and Parkinson's PsychAD both
+  inconclusive, none fails. Desk #265 asks Anton whether to request ASAP CRN Cloud access to the Voet PD cohort
+  (75 vs 114); default at 2027-01-06: close Parkinson's as inconclusive. Next work: RM13 draft v0.2.
+- v0.8.15 and v0.8.16 are out; both held for the 20:10 CET batch, take the newest then.
+
 ## 2026-12-26 10:45
 
 - Kit pin moved to v0.8.14 (d8a3548). v0.8.15 is held for the daily batch, due 20:10 CET today; the watchdog says when.
