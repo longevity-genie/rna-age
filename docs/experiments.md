@@ -1383,3 +1383,19 @@ pseudobulk by cell type 6595941 (8.5 min). `sys-gap-external --targets seaad,sea
 - **Pools on the z scale (`sys-gap-meta`), Alzheimer disease + SEA-AD (NIA-AA), 3 cohorts:** astrocyte 0.71
   [0.51, 0.92], microglia 0.44 [0.27, 0.62], astrocyte − OPC 0.33 [0.11, 0.56], all "hold". Without SEA-AD they are
   0.71 / 0.44 / 0.33. The ADNC pool equals the 2-cohort pool, since SEA-AD adds nothing to it.
+
+### 2026-12-26 09:25 · RM33 second cohorts: diabetes muscle and Parkinson's in PsychAD both inconclusive
+Pre-registered in 30cbf53, built in 4777c96, run at b526de9 as four chained CPU jobs: bulk labels 7039831 (22 s),
+bulk-controls-score 7039832 (10 s), `sys-gap --cohorts pd2 --guards` 7039833 (2 min 16 s), `sys-gap-meta` 7039834.
+
+- **Type 2 diabetes in muscle (GSE202295, bulk; 61 diabetes and 50 normal samples labelled):** the counted prediction
+  (diabetes accelerates muscle) is inconclusive, +0.04 y [−3.64, 4.17]. The three exploratory rows are inconclusive too.
+- **Parkinson's donors in PsychAD, scored by PsychAD's own clocks (rows 37a17b78-pd):** both counted predictions are
+  inconclusive. The microglia gap is −4.45 y [−10.70, 2.60], and microglia − OPC is −5.44 y [−12.06, 1.95]. The
+  donors without dementia (37a17b78-pd-nodementia) are inconclusive in every type.
+- **Parkinson's pool on the z scale, 2 cohorts:** microglia −0.14 [−0.48, 0.20] and microglia − OPC −0.26 [−0.64, 0.12],
+  both inconclusive.
+- **Checks:** every row that existed before is unchanged in all seven `sys_gap_*` tables, the Alzheimer's rows included.
+  The sarcopenia contrasts (GSE111016, GSE167186) keep their numbers; only their covariate label now reads
+  "age+age2 (one sex)", since both series are one sex. Down syndrome (GSE190125) is identical.
+  `sys_gap_type` gains a `test_retest` column. The verdicts against the pre-registration are the lead's to read.
