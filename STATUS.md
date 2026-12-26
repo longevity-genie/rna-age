@@ -3,7 +3,13 @@
 **Report page (private artifact, republished as results change):** https://claude.ai/artifact/TfY8RYwiVDLfm6pEwj81ic
 
 
-_Last update: 2026-11-12 00:55 CET (runner seat; the plan is docs/ROADMAP.md, the lead's)._
+_Last update: 2026-12-26 09:30 CET (runner seat; the plan is docs/ROADMAP.md, the lead's)._
+
+## Now (2026-12-26)
+- Running: nothing. Last runs: the second cohorts of the system-age-gap study (diabetes muscle GSE202295, Parkinson's
+  in PsychAD), jobs 7039831-7039834, both inconclusive (f488f7b, `docs/experiments.md`); the lead reads the verdicts.
+- Waiting on Anton: the four leftover summary files (desk #201, default: left uncommitted); KronLSTM pretraining
+  (default: stop).
 
 ## Mode (Anton, 2026-11-10 ~00:10)
 Fully autonomous overnight: data → baselines → BulkFormer embeddings/probes → fine-tuning, logging every run
