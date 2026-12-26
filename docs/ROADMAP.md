@@ -7,50 +7,6 @@ The lead (`docs/seats/LEAD.md`) keeps it. Seeded at the lead's first seating (20
 
 ## Items
 
-## RM34 — Positive-control datasets for system ageing: fetch and check which are usable
-
-**State:** done in f3777ac, residuals: none (step 4, 2026-12-26: `rna-age positive-controls-inventory` merges the
-scan and the three searches into one list, 3,779 study-condition rows and 1,416 conditions, 129 of them poolable
-under D14 with two or more studies of at least 3 donors per arm; was urgent, Anton, 2026-11-13, #rna-age > general
-chat: "Ok, download these data and validate which is usable?") · **Owner:** lead (code), runner (downloads and
-parse jobs)
-
-From RM33's dataset search (~30 candidates: conditions where a known system should look older, with controls in the
-same study). Step 1, before any large download: read each CELLxGENE dataset's per-cell metadata over HTTP range
-requests and each GEO series' sample characteristics (bulk series first looked up in our ARCHS4 table), and score it:
-condition column and arms, donors per arm, share with exact ages, age overlap between arms (donors left after
-matching), cells per donor × coarse type, assay/platform, whether the condition is confounded with a batch column
-(D9), sex. Verdict per dataset: usable, usable with a caveat, or not, with the reason, in
-`data/output/summary/positive_controls_usability.parquet`. Step 2: download only the usable ones (CELLxGENE h5ads
-from the Census release or, if newer, the Discover API; GEO bulk from ARCHS4 where present), then per-donor metadata
-and per-type pseudobulk with the existing `census-donor-obs` / `census-pseudobulk --by-cell-type`.
-Bar: step 1 scores every candidate; a dataset counts as usable with ≥ 10 donors per arm after age matching, exact or
-≤ 5-year ages, and the condition not confounded with batch.
-Step 1 built (`rna-age positive-controls-scan`, 2026-11-14): every condition in the metadata, not a fixed list, from
-CELLxGENE (148 human datasets with primary cells, a non-cancer disease and normal donors; obs over HTTP range
-requests), ARCHS4 bulk series, and scBaseCount studies, scored per dataset × condition × tissue in
-`positive_controls_usability.parquet`, rolled up per normalised condition (ontology id where present) in
-`positive_controls_conditions.parquet` with `seed` marking the conditions RM33's hand search had. D9 is applied
-strictly to single cell: a set without a two-level processing-batch column is at best "caveat".
-Step 2 (Anton, 2026-11-14: downloads in parallel with RM33): `rna-age positive-controls-fetch` (23c0779) for the usable
-and caveat single-cell sets, small ones first, Allen and ALTRA once the obs job shows their CMV column, SEA-AD deferred;
-after each, per-donor obs, per-type pseudobulk and the verdict rerun on the full file. Bulk seeds the scan could not
-use: curated case/control labels from GEO characteristics for series in ARCHS4 without them (GSE113957, GSE111016,
-GSE167186, GSE114007) and NCBI-generated counts for those missing from ARCHS4 (GSE190125, GSE135251, GSE47460).
-Step 3 (Anton, 2026-11-14: "did you search for scrna-seq on awesome singlecell, websearch, open data and others?"):
-age-related diseases from outside reference lists searched per disease in GEO, and GEO single-cell series as a whole,
-awesome-single-cell, Synapse, Zenodo/figshare and web search; the HCA/DISCO/SCEA/PBMCpedia scan merged; labels
-normalised to disease families. Rule change, unless Anton objects: usability is scored per condition, studies pooled by
-meta-analysis of within-study contrasts (study a random effect), so studies with ≥ 3 donors per arm count; per-donor
-age may come from a paper's supplement.
-Bulk seeds built (`rna-age positive-controls-bulk-labels [--counts]`, 2026-11-14): one rule per series on GEO's
-characteristics → `data/input/positive_controls/bulk_labels.parquet`, which the scan uses instead of our ARCHS4
-annotation for those series. Usable: GSE190125 (Down syndrome blood, 96 pairs, NCBI counts), GSE167186 and GSE111016
-(sarcopenia, 24 and 20 pairs). Not usable: GSE113957 (HGPS: 9 of 10 lines from PRF, all controls Coriell),
-GSE114007 (OA: 5 pairs, controls young), GSE135251 (MASLD: no ages in GEO, NCBI counts on disk), GSE47460
-(microarray only). Positive-control series are kept out of clock training: their NCBI counts are not parsed into the
-`ncbi_geo` source (its generic annotation would label trisomy-21 samples healthy).
-
 ## RM33 — System-level age gaps: which cell types or tissues make a person look older
 
 **State:** unattended, ETA 2027-01-06 for second cohorts of type 2 diabetes and Parkinson's disease, picked from
