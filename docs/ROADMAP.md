@@ -9,10 +9,11 @@ The lead (`docs/seats/LEAD.md`) keeps it. Seeded at the lead's first seating (20
 
 ## RM33 — System-level age gaps: which cell types or tissues make a person look older
 
-**State:** unattended, ETA 2027-01-06 for second cohorts of type 2 diabetes and Parkinson's disease, picked from
-RM34's inventory (26 and 33 studies there pass D14's bar): picked and pre-registered 2026-12-26 (30cbf53; GSE202295
-muscle bulk and PsychAD's Parkinson's donors, both already on disk), built in 4777c96, the runner asked to score them
-the same day (correction 2026-12-26: the Down syndrome blood run the 2026-12-25 ETA named was done on
+**State:** unattended, ETA 2027-01-06 for a decision on a better-powered Parkinson's cohort: the lead checks whether
+the ASAP brain atlas (8 regions, substantia nigra included) is open to download and how many donors it has, then
+pre-registers it or closes the question. Second cohorts of type 2 diabetes and Parkinson's disease were scored on
+2026-12-26 (pre-registered 30cbf53, built 4777c96, run f488f7b): both inconclusive, neither fails; see "Outcome" under
+"Second cohorts" below (correction 2026-12-26: the Down syndrome blood run the 2026-12-25 ETA named was done on
 2026-11-20 and holds, +11.7 y; the state line had not said so); the CMV replication is parked until an adult CMV
 cohort independent of Allen and ALTRA turns up (the inventory's three passing CMV sets are CELLxGENE's, to check
 against those two), checked at each dataset search by the lead; next: per-condition pooling with RM34 (z rescoring done 2026-11-21, decided nothing new; design A; stage 0 run, a601870; its two guards run 2026-11-14, `sys-gap --guards`; CMV run 2026-11-14: CD8 T holds, B fails reproducibly; four more controls run 2026-11-20: T2D, PD, sarcopenia inconclusive, Down syndrome run 2026-11-20, holds; external clocks run 2026-11-20: all 9 counted inconclusive, Allen's B / NK findings clock-dependent) · **Owner:** lead
@@ -403,6 +404,27 @@ before any gap was computed; only arm sizes, ages, labels, timepoints and splits
   `positive_controls_bulk.py` and its `BulkControl` rows; a second PsychAD condition in `sys_gap.py`; the new pool in
   `sys_gap_meta.py`. Then the runner runs `positive-controls-bulk-labels`, `bulk-controls-score`,
   `sys-gap --cohorts pd2 --guards` and `sys-gap-meta`, all CPU.
+- **Outcome (2026-12-26, run by the runner in f488f7b, read by the lead): both counted predictions are inconclusive,
+  and neither fails.** Rows are in `sys_gap_predictions` (cohorts `GSE202295` and `37a17b78-pd`), `sys_gap_type` and
+  `sys_gap_meta`.
+  - Type 2 diabetes muscle shows no age gap. The clock reads age well in this cohort (r 0.70 with age on the NGT
+    donors, line slope 0.83, basal-to-recovery test-retest r 0.59), but the counted gap is +0.04 y [−3.6, 4.2]. The
+    exploratory variants agree: the donor mean is +1.0 y [−1.8, 3.9], with BMI it is −0.3 y, and the Atlas fine-tune
+    pair gives +0.4 y. It is inconclusive because the 90 % CI is wider than ±2 y. With 21 against 17 donors this was
+    expected.
+  - In PsychAD, Parkinson's microglia read younger, not older, but not beyond the CI: −4.4 y [−10.7, 2.6]. Microglia −
+    OPC is −5.4 y [−12.1, 2.0]. Every type's own clock reads age (r 0.48-0.80), and all 10 gene halves give
+    inconclusive for both predictions.
+  - Pooled with the first cohort (d3cb449b, external brain clock, 91 cases and 100 controls in all, I² ≈ 0), microglia
+    score −0.14 z [−0.48, 0.20] and microglia − OPC −0.26 z [−0.64, 0.12]. Both are inconclusive. The upper bounds do
+    say that a microglia acceleration larger than about 0.2 z is unlikely in these cortical regions.
+  - Exploratory only, not read as a result: PsychAD's vascular cells read +15.6 y, with a 90 % CI above 0 but a 95 % CI
+    that crosses it, on a weak clock (slope 0.24).
+  - Tally of counted predictions: these three join the 11 inconclusive. The bar is unchanged: most decided predictions
+    hold, but most predictions are undecided.
+  - Next for these two conditions: nothing on disk has more power. A larger Parkinson's cohort that samples the
+    substantia nigra (the ASAP brain atlas, 8 regions, in the inventory's web search) would be the next test, after a
+    download and a pre-registration. Type 2 diabetes waits for an islet or muscle cohort with at least 40 donors per arm.
 
 ## RM13 — A manuscript draft of the results (plan line 5)
 
