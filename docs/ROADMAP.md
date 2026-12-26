@@ -358,6 +358,50 @@ Replications (pre-registered 2026-11-23 by the lead, Anton away, before any down
     - All three Alzheimer's pools hold with SEA-AD in, I² 0.
     - RM33's open work is now the conditions with one cohort (T2D, Parkinson's, Down syndrome) and a CMV
       replication. No independent adult CMV cohort is on disk.
+Second cohorts for type 2 diabetes and Parkinson's disease (pre-registered 2026-12-26 by the lead, Anton away,
+before any gap was computed; only arm sizes, ages, labels, timepoints and splits were looked at).
+- **How they were picked.** From the inventory (`positive_controls_inventory.parquet`, 26 passing T2D and 33 passing
+  Parkinson's rows), keep a study that is already on disk, does not share donors with the first cohort, has at least
+  15 controls with exact ages, and, for a bulk study, has no sample in the clock's train split.
+  - Left out: GSE184050 (T2D blood) and GSE68719 (Parkinson's BA9 bulk), because both are in the train split.
+    GSE81608 and E-MTAB-5061 (islets), because they have fewer than 15 donors per arm. The cerebellum set e88a8e7c,
+    because it has 16 controls and our brain pool holds no cerebellum. The ASAP and Zenodo brain sets, because they are
+    not on disk; they wait for a later download.
+- **Type 2 diabetes, skeletal muscle bulk (GSE202295, vastus lateralis, ARCHS4 counts).**
+  - Donors: 21 T2D and 17 with normal glucose tolerance (NGT), all men, aged 46-68. Each was biopsied three times
+    around one exercise bout (basal, post, recovery): 111 samples, 38 donors.
+  - Clock: the headline ensemble `20261111-0747-ens-mlp3t2-plus-atlasft2`, its own saved predictions reused as they are.
+    Every sample of the series is in the test split, so nothing of it trained or tuned the clock.
+  - Unit: one per donor, the basal sample. The post and recovery samples give each donor's test-retest reliability
+    (Pearson r of basal and recovery gaps, NGT donors).
+  - Gap and contrast: the bulk rules above (bias line on NGT donors, `gap ~ case + age + age²`, no sex term because all
+    are men, no batch because there is one platform; 2,000-draw donor bootstrap with the line refitted per draw).
+  - Prediction (counted, a first measurable T2D test, since the islet cohort could not be measured): T2D muscle reads
+    older than NGT muscle. It holds if the 95 % CI is above 0, fails if it is below 0 or the 90 % CI lies inside ±2 y,
+    and is inconclusive otherwise. It also gets a z-unit verdict for pooling.
+  - Exploratory: the mean gap over a donor's three samples as the unit; BMI added as a covariate; the Atlas fine-tune
+    pair's predictions, if it has saved predictions for these samples.
+  - Expected power: low. The sarcopenia cohorts, with 16 to 20 per arm, gave CIs of ±2-3 y. Inconclusive would be
+    reported as inconclusive.
+- **Parkinson's disease, dorsolateral prefrontal cortex single cell (PsychAD 37a17b78).**
+  - Cases: donors whose labels are only Parkinson's disease, with or without "dementia" (26: 7 and 19). Donors who also
+    carry Alzheimer's disease, schizophrenia or progressive supranuclear palsy leave (6). Controls: `normal`. Donors with
+    binned ages leave clock line and contrast, as in stage 0.
+  - Donors: PsychAD shares none with the first Parkinson's cohort (d3cb449b, five regions, other brain banks).
+  - Clock: PsychAD's own stage-0 clocks, the same folds, fold models and bootstrap draws as the Alzheimer's run. Each
+    Parkinson's case is scored by its fold's model, so no new training happens. PsychAD's batch covariate is unchanged.
+  - Predictions (counted, replications of the first cohort's two counted predictions): microglia accelerate in
+    Parkinson's; microglia − OPC > 0. Rules as in the CMV pre-registration, and z-unit verdicts. Each is then pooled with
+    d3cb449b's external-clock rows (`sys-gap-meta`, pools "Parkinson disease"). A replication holds if PsychAD's own
+    verdict is not a fail and the pooled verdict holds.
+  - Exploratory: every other coarse type; Parkinson's without the dementia label alone (7 donors); the gene-half guard
+    on the two counted predictions.
+  - Caveat: the first cohort sampled motor, visual and prefrontal cortex, the globus pallidus and the vagal nucleus,
+    summed per donor. This one is prefrontal cortex only, so a difference between them may be regional.
+- **Steps.** The lead builds both, on a `build/` branch with tests: a GSE202295 label rule in
+  `positive_controls_bulk.py` and its `BulkControl` rows; a second PsychAD condition in `sys_gap.py`; the new pool in
+  `sys_gap_meta.py`. Then the runner runs `positive-controls-bulk-labels`, `bulk-controls-score`,
+  `sys-gap --cohorts pd2 --guards` and `sys-gap-meta`, all CPU.
 
 ## RM13 — A manuscript draft of the results (plan line 5)
 
