@@ -211,7 +211,7 @@ def merge(tables: dict[str, pl.DataFrame]) -> pl.DataFrame:
         found_in=pl.col("search").unique().sort().str.join(",")
     )
     return (
-        df.sort("rank")
+        df.sort("rank", maintain_order=True)
         .unique(["accession", "condition"], keep="first", maintain_order=True)
         .join(found_in, on=["accession", "condition"], how="left")
         .drop("rank")

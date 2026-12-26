@@ -9,9 +9,10 @@ The lead (`docs/seats/LEAD.md`) keeps it. Seeded at the lead's first seating (20
 
 ## RM34 — Positive-control datasets for system ageing: fetch and check which are usable
 
-**State:** unattended, ETA 2026-12-28 (was urgent, Anton, 2026-11-13, #rna-age > general chat: "Ok, download these
-data and validate which is usable?"; steps 1, 2 and the bulk seeds are done; left: step 3's search tables merged into
-the one condition inventory and rescored per condition under D14) · **Owner:** lead (code), runner (downloads and
+**State:** done in f3777ac, residuals: none (step 4, 2026-12-26: `rna-age positive-controls-inventory` merges the
+scan and the three searches into one list, 3,779 study-condition rows and 1,416 conditions, 129 of them poolable
+under D14 with two or more studies of at least 3 donors per arm; was urgent, Anton, 2026-11-13, #rna-age > general
+chat: "Ok, download these data and validate which is usable?") · **Owner:** lead (code), runner (downloads and
 parse jobs)
 
 From RM33's dataset search (~30 candidates: conditions where a known system should look older, with controls in the
