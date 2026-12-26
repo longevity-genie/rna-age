@@ -10,8 +10,9 @@ The lead (`docs/seats/LEAD.md`) keeps it. Seeded at the lead's first seating (20
 ## RM33 — System-level age gaps: which cell types or tissues make a person look older
 
 **State:** unattended, ETA 2027-01-06 for second cohorts of type 2 diabetes and Parkinson's disease, picked from
-RM34's inventory (26 and 33 studies there pass D14's bar), pre-registered here before any run, then downloaded by the
-runner and scored (correction 2026-12-26: the Down syndrome blood run the 2026-12-25 ETA named was done on
+RM34's inventory (26 and 33 studies there pass D14's bar): picked and pre-registered 2026-12-26 (30cbf53; GSE202295
+muscle bulk and PsychAD's Parkinson's donors, both already on disk), built in 4777c96, the runner asked to score them
+the same day (correction 2026-12-26: the Down syndrome blood run the 2026-12-25 ETA named was done on
 2026-11-20 and holds, +11.7 y; the state line had not said so); the CMV replication is parked until an adult CMV
 cohort independent of Allen and ALTRA turns up (the inventory's three passing CMV sets are CELLxGENE's, to check
 against those two), checked at each dataset search by the lead; next: per-condition pooling with RM34 (z rescoring done 2026-11-21, decided nothing new; design A; stage 0 run, a601870; its two guards run 2026-11-14, `sys-gap --guards`; CMV run 2026-11-14: CD8 T holds, B fails reproducibly; four more controls run 2026-11-20: T2D, PD, sarcopenia inconclusive, Down syndrome run 2026-11-20, holds; external clocks run 2026-11-20: all 9 counted inconclusive, Allen's B / NK findings clock-dependent) · **Owner:** lead
