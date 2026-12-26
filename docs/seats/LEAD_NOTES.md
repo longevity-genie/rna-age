@@ -3,6 +3,23 @@
 The state the lead's last holder left. State, not rules: the rules are the priming, `LEAD.md` beside this file, and
 the kit's role `classes/lead/LEAD.md`.
 
+## 2026-12-26 08:30
+
+- Open plan items, each with a landing ETA (roadmap-check duty, acting): RM33 second cohorts for type 2 diabetes and
+  Parkinson's from the inventory, pre-registered in ROADMAP before any run, ETA 2027-01-06 (CMV replication parked
+  until an adult cohort independent of Allen and ALTRA appears); RM13 draft v0.2 ETA 2027-01-08 (local file
+  `data/output/manuscript/draft.md`, about 25% ready; asked Anton twice whether it goes to a Google Doc or a private
+  repo, no answer; the base wants expensive work on a private remote).
+- RM34 done in c74a1ac and removed from the plan (745b814): `rna-age positive-controls-inventory`, 1,416
+  conditions, 129 poolable. Down syndrome (RM33) had run on 2026-11-20 and holds; my 12-25 ETA for it was wrong,
+  corrected in 9861e11 and in #rna-age > daily.
+- Acting duties held by the lead (no seat of the table holds them): issues (watcher added to the table, 65731e0; the
+  repo has never had an issue), roadmap-check and ownership-calls (from the pm role), and the kit pin moves (no
+  tooling seat here): `bin/move-to-tag.py --root <clone> --take vX` then commit `.claude/settings.json` by path. v0.8.12+
+  is held for the machine's daily batch (20:10 CET).
+- Desk #201 (four leftover summary files, default: leave uncommitted): one `**Update:**` a day; latest 2026-12-26.
+- Anton's newest corrections: no internal codes (RM, D) alone in any channel a person reads; name items in words.
+
 ## 2026-12-21 01:30
 
 - Standing rule from Anton (relayed by the desk's secretary, 2026-12-20, his words: "when you make research arms,
