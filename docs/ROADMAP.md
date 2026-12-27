@@ -443,7 +443,7 @@ kept private in the repository until Anton decides where it goes.
 
 ## RM38 — Leave small-RNA libraries out of the merged table
 
-**State:** waits until the next rebuild of the merged table (no run needs it sooner) · **Owner:** lead
+**State:** unattended (the exclusion is built now and takes effect at the next rebuild of the merged table) · **Owner:** lead
 
 ARCHS4 holds 515 size-fractionated (small-RNA) libraries in 7 studies; 421 passed the exclusions and sit in every split
 (85 train, 139 validation, 197 test). A gene-level clock does not read them: on the 197 test samples the headline
