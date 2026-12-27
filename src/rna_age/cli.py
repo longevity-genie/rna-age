@@ -1358,3 +1358,15 @@ def positive_controls_scan(
         print(out.group_by("source", "verdict").len().sort("source", "verdict"))
         print(out.filter(pl.col("verdict") == "usable").select(
             "source", "dataset_id", "condition", "tissue", "n_case", "n_control", "n_pairs_matched", "batch_status"))
+
+
+@app.command("manuscript-figures")
+def manuscript_figures_cmd(
+    only: str = typer.Option("", help="comma-separated figure numbers (default: all seven)"),
+) -> None:
+    """RM13: the manuscript's figures 1-7 (PNG 300 dpi + SVG) under data/output/manuscript/figures/, read from
+    existing result tables only (each loader's docstring names its files and runs)."""
+    from rna_age.manuscript_figures import build
+
+    for path in build(tuple(int(n) for n in _csv(only))):
+        print(path)
