@@ -44,7 +44,7 @@ HEALTH_SEEDS = (
     "20261111-0717-atlas-ft-u4-rank1-s2",
 )
 DECONV_RUN = "20261110-1439-health-mlp-rank1-head-s0"  # the only health-aware run with a composition adjustment
-CLOCK_COMPARE_RUN = "20261110-0549-ens-mlp20k-trainall-7"  # latest run with both tAge and ClockBase tables
+CLOCK_COMPARE_RUN = HEADLINE  # scored against tAge and ClockBase on the clean table (6b00053)
 
 # ink and palette (reference instance of the dataviz skill, light mode; print background is white)
 INK, INK2, MUTED, GRID, BASE = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
@@ -325,10 +325,9 @@ def load_fig2(run_id: str = HEADLINE, compare_run: str = CLOCK_COMPARE_RUN) -> F
     - ``data/output/summary/robustness_20261111-0747-ens-mlp3t2-plus-atlasft2.parquet`` (``rna-age robustness``): the
       overall row (MAE, r, samples, studies) and MAE per ``tissue_class``.
     - ``data/output/summary/experiments.parquet``: the run's ``test_exact_median_ae``.
-    - ``data/output/clocks/tage_{archs4,gtex}_test_vs_20261110-0549-ens-mlp20k-trainall-7_summary.parquet`` and
-      ``clockbase_vs_20261110-0549-ens-mlp20k-trainall-7_summary.parquet`` (``rna-age compare-tage`` /
-      ``compare-clockbase``): within-stratum r. No such table exists for the headline run; 0549 (7-seed MLP ensemble,
-      pre-cleanup sample set) is the run whose r values the draft quotes."""
+    - ``data/output/clocks/tage_{archs4,gtex}_test_vs_<compare_run>_summary.parquet`` and
+      ``clockbase_vs_<compare_run>_summary.parquet`` (``rna-age compare-tage`` / ``compare-clockbase``): within-stratum
+      r, for the headline run by default."""
     from rna_age.train.features import sample_table
 
     p = pl.read_parquet(RUNS / run_id / "predictions.parquet")
@@ -426,9 +425,6 @@ def fig2(d: Fig2Data, out: Path = OUT, min_samples: int = 20) -> list[Path]:
         ax.set_xlim(0, 1)
         ax.set_xlabel("within-stratum Pearson r with age")
         ax.set_title("Relative age within strata\nblue: our clock; grey: published clocks", fontweight="normal", pad=8)
-        ax.text(0, -0.42, "Our clock here: 7-seed MLP ensemble (run 20261110-0549), the latest run scored against tAge\n"
-                "and ClockBase; the headline ensemble was not scored against them.", transform=ax.transAxes,
-                fontsize=5.8, color=INK2, va="top")  # fmt: skip
         _plain(ax, left=False)
     else:
         placeholder(ax, "Relative age within strata", "data/output/clocks/tage_*_vs_<run>_summary.parquet")
