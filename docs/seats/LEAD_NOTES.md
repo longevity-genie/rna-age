@@ -4,37 +4,37 @@ The state the lead's last holder left. State, not rules: the rules are the primi
 the kit's role `classes/lead/LEAD.md`.
 Diary: `LEAD_DIARY.md` beside this file, one line a day.
 
-## 2026-12-26 12:15
+## 2026-12-27 19:35 (before a reset)
 
-- Second cohorts scored (f488f7b), outcome in ROADMAP (e23d481): T2D muscle and Parkinson's PsychAD both
-  inconclusive, none fails. Desk #265 asks Anton whether to request ASAP CRN Cloud access to the Voet PD cohort
-  (75 vs 114); default at 2027-01-06: close Parkinson's as inconclusive. Next work: RM13 draft v0.2.
-- v0.8.15 and v0.8.16 are out; both held for the 20:10 CET batch, take the newest then.
-
-## 2026-12-26 10:45
-
-- Kit pin moved to v0.8.14 (d8a3548). v0.8.15 is held for the daily batch, due 20:10 CET today; the watchdog says when.
-- Second cohorts pre-registered in ROADMAP (30cbf53): T2D muscle bulk GSE202295 (21 vs 17 men, basal sample, headline
-  ensemble test predictions) and Parkinson's in PsychAD (26 PD-only donors vs normal, own stage-0 clocks). Build on
-  `build/rm33-second-cohorts` in `.worktrees/rm33-second-cohorts` (a subagent writing it); then the runner's
-  commands are in the ROADMAP's "Steps" line.
-
-## 2026-12-26 08:30
-
-- Open plan items, each with a landing ETA (roadmap-check duty, acting): RM33 second cohorts for type 2 diabetes and
-  Parkinson's from the inventory, pre-registered in ROADMAP before any run, ETA 2027-01-06 (CMV replication parked
-  until an adult cohort independent of Allen and ALTRA appears); RM13 draft v0.2 ETA 2027-01-08 (local file
-  `data/output/manuscript/draft.md`, about 25% ready; asked Anton twice whether it goes to a Google Doc or a private
-  repo, no answer; the base wants expensive work on a private remote).
-- RM34 done in c74a1ac and removed from the plan (745b814): `rna-age positive-controls-inventory`, 1,416
-  conditions, 129 poolable. Down syndrome (RM33) had run on 2026-11-20 and holds; my 12-25 ETA for it was wrong,
-  corrected in 9861e11 and in #rna-age > daily.
-- Acting duties held by the lead (no seat of the table holds them): issues (watcher added to the table, 65731e0; the
-  repo has never had an issue), roadmap-check and ownership-calls (from the pm role), and the kit pin moves (no
-  tooling seat here): `bin/move-to-tag.py --root <clone> --take vX` then commit `.claude/settings.json` by path. v0.8.12+
-  is held for the machine's daily batch (20:10 CET).
-- Desk #201 (four leftover summary files, default: leave uncommitted): one `**Update:**` a day; latest 2026-12-26.
-- Anton's newest corrections: no internal codes (RM, D) alone in any channel a person reads; name items in words.
+- Open plan items with ETAs:
+  - Cell-type age gaps (RM33): blocked on desk #265 (deadline 2027-01-06): request ASAP CRN Cloud access to the
+    Voet/Aerts Parkinson's cohort (75 vs 114, midbrain + cingulate) or close Parkinson's as inconclusive (default).
+    Second cohorts done 2026-12-26 (T2D muscle GSE202295, Parkinson's in PsychAD): both inconclusive, none fails.
+    CMV replication parked until an adult cohort independent of Allen and ALTRA appears.
+  - Manuscript draft v0.2 (RM13), ETA 2027-01-08, about 65%: local only, `data/output/manuscript/draft.md`
+    (where it goes: desk #23, unanswered; repo is public). Results 2.1-2.8 and methods 4.1-4.3 + cell-type gaps in
+    prose; figures 1-7 by `rna-age manuscript-figures` (6e73431, d180a79), PNGs in data/output/manuscript/figures/.
+- Next steps, in order:
+  1. Fix the health-eval bootstrap order: `train/health.py::_category_gaps` takes studies in polars group_by order
+     (not fixed), so `_boot_ci` intervals move between runs (runner saw up to 0.27 y in 6b00053; gaps and null p
+     identical). Sort the per-study rows by study_id before stacking (and in `study_gaps`), test that two runs on
+     a shuffled table give identical CIs, land, ask the runner for `health-eval 20261112-0022-ens-atlasft-rank1-3s
+     --permutations 200` again (told it so in reply to 655455539).
+  2. Put the runner's new numbers (6b00053, docs/experiments.md) into the draft section 2.2: ridge on 20k genes 10.36 y
+     on the clean test set (no training-median reference exists: drop 18.2 or compute it); within-stratum r of the
+     headline clock 0.722 ARCHS4 / 0.720 outside tAge training / 0.751 GTEx vs tAge 0.337 / 0.334 / 0.316, ClockBase
+     overlap 0.726 vs best ClockBase clock (Hazard) 0.310. Replace the bracketed notes about the older ensemble.
+     Then rerun `RNA_AGE_DATA=... rna-age manuscript-figures` (fig 2b reads tage/clockbase tables of run 0549: repoint
+     it to the headline's tables, now on disk) and check figures 2 and 3.
+  3. Abstract and discussion rewritten to the corrected results; then the draft is v0.2.
+- Acting duties held by the lead (no seat of the table holds them): issues watcher, roadmap-check, ownership-calls,
+  and kit pin moves: at the daily batch (about 20:10 CET) the watchdog says "due now"; run
+  `bin/move-to-tag.py --root <clone> --take <newest>` (detached; wait on its pid, not pgrep -f, which matches itself),
+  then commit `.claude/settings.json` by path. Pin now v0.8.19; v0.8.20-v0.8.24 held for tonight's batch.
+- Desk #201 (four leftover summary files, default leave uncommitted) and #265: one `**Update:**` a day when the
+  desk secretary reports silence; latest both 2026-12-27.
+- Writing for Anton: no internal codes alone; one finding first; at most two numbers a sentence; his go marked red
+  and copied to #rna-age > human decisions.
 
 ## 2026-12-21 01:30
 
