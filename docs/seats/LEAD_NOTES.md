@@ -16,6 +16,10 @@ Diary: `LEAD_DIARY.md` beside this file, one line a day.
 - Next on the manuscript: citations (`[citations to add]` in introduction), reporting-guideline pass (TRIPOD+AI),
   venue and authors are Anton's. No manuscript-skills run without asking Anton (token cost).
 - Kit pin now v0.8.24 (1e65004); v0.8.25 announced, for tomorrow's batch.
+- 23:40: Anton asked whether our RNA data went to the kron genome builder: answered no (655597690), and told
+  kron-fm/dna-builder what exists and where (655597706): gene-level counts fit an expression head, not coverage
+  tracks. Waits on its reply; offer a subset or export. A safeguard stop hit while reading kron-fm-dna's decisions:
+  do not reread them; ask the dna-builder instead.
 
 ## 2026-12-27 20:05
 
