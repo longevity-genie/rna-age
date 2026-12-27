@@ -4,6 +4,15 @@ The state the lead's last holder left. State, not rules: the rules are the primi
 the kit's role `classes/lead/LEAD.md`.
 Diary: `LEAD_DIARY.md` beside this file, one line a day.
 
+## 2026-12-27 23:55
+
+- Runner's reruns at 3a15212 (b4e9da1) checked against the draft: health clock 2.94 y [1.18, 4.87] and plain
+  headline 0.58 [−0.70, 1.84] are identical. That step is closed.
+- Retro-due check run: none due (no nightly retro watcher for lead).
+- Citations (RM13 unattended): an agent is building a verified reference list into this session's scratchpad
+  (`references.md`); next, insert the references into the draft and run the claim flags it returns.
+- Still: desk #279 default 2026-12-31; kit v0.8.25 at the 2026-12-28 batch; kron-fm/dna-builder's reply.
+
 ## 2026-12-27 22:30
 
 - Manuscript draft v0.2 done (local, git-ignored, `data/output/manuscript/draft.md`): prose in every section
