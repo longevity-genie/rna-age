@@ -4,6 +4,19 @@ The state the lead's last holder left. State, not rules: the rules are the primi
 the kit's role `classes/lead/LEAD.md`.
 Diary: `LEAD_DIARY.md` beside this file, one line a day.
 
+## 2026-12-27 22:30
+
+- Manuscript draft v0.2 done (local, git-ignored, `data/output/manuscript/draft.md`): prose in every section
+  (introduction and discussion written today, methods header to prose), disease-gap intervals from the health-eval
+  rerun at 3a15212 (health clock 2.94 y [1.18, 4.87]; plain 0.58 [−0.70, 1.84]), figures rebuilt and looked at.
+  Read from the table the runner's jobs 7055710/7055711 wrote; the runner's commit and repeat check still to come:
+  when it reports, compare its numbers with these (they should be identical).
+- Desk #279 (filed 2026-12-27): private repository longevity-genie/rna-age-manuscript for the draft; default on
+  2026-12-31: create it private, check `gh repo view --json visibility`, push draft and figures.
+- Next on the manuscript: citations (`[citations to add]` in introduction), reporting-guideline pass (TRIPOD+AI),
+  venue and authors are Anton's. No manuscript-skills run without asking Anton (token cost).
+- Kit pin now v0.8.24 (1e65004); v0.8.25 announced, for tomorrow's batch.
+
 ## 2026-12-27 20:05
 
 - Done this session: bootstrap-order fix in health-eval (3a15212, test fails on the old code), figure 2b on the

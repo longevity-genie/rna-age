@@ -429,9 +429,11 @@ before any gap was computed; only arm sizes, ages, labels, timepoints and splits
 
 ## RM13 — A manuscript draft of the results (plan line 5)
 
-**State:** unattended, ETA 2027-01-08 for draft v0.2 (prose for every section, methods from the code, seven
-figures each from its own script; about 65% ready on 2026-12-27: results and methods in prose, seven figures built (6e73431, `rna-age manuscript-figures`), ten draft numbers corrected against the tables; accuracy section on the clean test set since 2026-12-27 (ridge on 20,000 genes 10.36 y, training median 18.7 y, the headline clock against tAge and ClockBase, 6b00053; figure 2b repointed, 1ae8cb8); open: health-eval rerun after the bootstrap-order fix 3a15212 (runner asked 2026-12-27), then the disease-gap intervals, abstract and discussion rewritten); RM33's second cohorts done (default of desk
-#23 applied 2026-11-13; draft v0.1 kept outside git, the repository being public; where it goes: desk #23) · **Owner:** lead
+**State:** unattended (where the draft is kept: desk #279, default a private repository on 2026-12-31): draft v0.2 done 2026-12-27 (prose in every section; accuracy on the clean test set, ridge 10.36 y and training
+median 18.7 y; headline clock against tAge and ClockBase, 6b00053; disease-gap intervals from the health-eval rerun at
+3a15212; seven figures by `rna-age manuscript-figures`, 1ae8cb8; about 60 numbers checked against their tables). Kept
+outside git, the repository being public (desk #23's default applied 2026-11-13). Open before any submission:
+citations, a reporting-guideline pass, venue and authors (the draft's own list) · **Owner:** lead
 
 Outline, methods and figures regenerated from the recorded runs (D4 clean table, D6 health clock, RM10 tests),
 kept private in the repository until Anton decides where it goes.
