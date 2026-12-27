@@ -432,8 +432,23 @@ before any gap was computed; only arm sizes, ages, labels, timepoints and splits
 **State:** unattended (where the draft is kept: desk #279, default a private repository on 2026-12-31): draft v0.2 done 2026-12-27 (prose in every section; accuracy on the clean test set, ridge 10.36 y and training
 median 18.7 y; headline clock against tAge and ClockBase, 6b00053; disease-gap intervals from the health-eval rerun at
 3a15212; seven figures by `rna-age manuscript-figures`, 1ae8cb8; about 60 numbers checked against their tables). Kept
-outside git, the repository being public (desk #23's default applied 2026-11-13). Open before any submission:
-citations, a reporting-guideline pass, venue and authors (the draft's own list) · **Owner:** lead
+outside git, the repository being public (desk #23's default applied 2026-11-13). Citations in 2026-12-28: 56
+references, each checked against its DOI record, and the claims they did not support reworded (methylation clocks
+"most accurate", transcriptomic clocks all relative, ClockBase as a second clock, the Parkinson's midbrain, heart
+failure on small-RNA data). Open before any submission: four references to settle (GTEx v10, Bgee 15.2, the
+BulkFormer-Atlas checkpoint, two cohort papers), a reporting-guideline pass, venue and authors · **Owner:** lead
 
 Outline, methods and figures regenerated from the recorded runs (D4 clean table, D6 health clock, RM10 tests),
 kept private in the repository until Anton decides where it goes.
+
+## RM38 — Leave small-RNA libraries out of the merged table
+
+**State:** waits until the next rebuild of the merged table (no run needs it sooner) · **Owner:** lead
+
+ARCHS4 holds 515 size-fractionated (small-RNA) libraries in 7 studies; 421 passed the exclusions and sit in every split
+(85 train, 139 validation, 197 test). A gene-level clock does not read them: on the 197 test samples the headline
+clock's predictions do not follow age (r −0.11). Without them the headline's test error is unchanged (median 5.31 y;
+mean 7.50 against 7.46, run 20261111-0747-ens-mlp3t2-plus-atlasft2), so no reported number moves. The disease-stage test
+on heart-failure class (GSE53080) rests only on such libraries and is given no weight in the draft. Build: an
+exclusion reason `small_rna` in the merge, keyed on ARCHS4's `library_type` containing "size fractionation", with a
+test; applied when the table is next rebuilt, never mid-comparison.

@@ -4,6 +4,18 @@ The state the lead's last holder left. State, not rules: the rules are the primi
 the kit's role `classes/lead/LEAD.md`.
 Diary: `LEAD_DIARY.md` beside this file, one line a day.
 
+## 2026-12-28 00:50
+
+- Draft citations done (local draft only): 56 references as pandoc keys, each checked against its DOI record by an
+  agent (list and flags: this session's scratchpad `references.md`; draft backups there too). Claims reworded where
+  the source did not support them. Open: GTEx v10 and Bgee 15.2 citations, BulkFormer-Atlas checkpoint source, the
+  islet and first Parkinson's cohort papers; the draft still names internal decision codes (D4, D7, D8, D9, D15),
+  to turn into prose before anyone outside reads it.
+- Found: 421 small-RNA libraries in every split; headline unchanged without them (RM38, waits for the next rebuild).
+- kron-fm/dna-builder answered: no export now; comes back for the merged table's path and columns when its sample
+  embedding exists (answered 655600434).
+- Daily line posted 2026-12-28 (655600456).
+
 ## 2026-12-27 23:55
 
 - Runner's reruns at 3a15212 (b4e9da1) checked against the draft: health clock 2.94 y [1.18, 4.87] and plain
