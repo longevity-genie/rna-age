@@ -1426,3 +1426,15 @@ Asked by the lead for the draft (#rna-age > manuscript). CPU jobs at e9a0435 (d1
   moved in five of ten categories by up to 0.27 y. The widest change is autoimmune and inflammatory, 1.68 to 7.67 y
   before and 1.56 to 7.94 y now; all aging-linked went from 1.24 to 4.74 y to 1.14 to 4.81 y. No interval crosses zero
   that did not before.
+
+### 2026-12-27 21:45 · Health gap reruns after the sorted bootstrap (3a15212): intervals now repeat
+Asked by the lead (#rna-age > manuscript) after 3a15212 sorted the studies before the bootstrap. CPU jobs at 3a15212.
+
+- **Atlas fine-tune ensemble** (`health-eval 20261112-0022-ens-atlasft-rank1-3s --permutations 200`): job 7055710,
+  then the same command again as job 7056211. The two pooled tables are byte-identical, so the intervals now repeat.
+  Against the November table, every gap and every shuffle p-value is unchanged. The intervals moved by at most
+  0.2 y: all aging-linked 1.18 to 4.87 y (gap 2.94), all 1.41 to 4.37 y, autoimmune and inflammatory 1.62 to 7.85 y.
+- **Headline clock** (`health-eval 20261111-0747-ens-mlp3t2-plus-atlasft2 --permutations 200`, job 7055711): its
+  per-study gaps and 200 shuffle values are written for figure 3. The pooled gap over all aging-linked conditions is
+  +0.58 y, with an interval from −0.70 to 1.84 y and a shuffle p-value of 0.10. Infection, metabolic and
+  neurodegenerative conditions have intervals above zero.
