@@ -47,3 +47,21 @@ def test_study_gaps_are_the_rows_behind_category_gaps():
         assert np.allclose(np.sort(r["gap"].to_numpy()), np.sort(d))
         assert r["n_case"].sum() == n_case.sum()
     assert study_gaps(p, 13).height == 0  # no study has 13 cases
+
+
+def test_bootstrap_ci_does_not_depend_on_row_order():
+    from rna_age.train.health import _boot_ci
+
+    rng = np.random.default_rng(3)
+    rows = []
+    for s in range(8):
+        g = rng.normal(2.0, 3.0)
+        for i in range(12):
+            case = i < 5
+            rows.append({"study_id": f"S{s}", "group": "case" if case else "control",
+                         "category": "cardiometabolic" if case else None, "gap": (g if case else 0.0) + 0.1 * i})  # fmt: skip
+    p = pl.DataFrame(rows)
+    ref = {k: _boot_ci(v[0]) for k, v in _category_gaps(p, 5).items()}
+    for seed in range(5):
+        q = p.sample(fraction=1.0, shuffle=True, seed=seed)
+        assert {k: _boot_ci(v[0]) for k, v in _category_gaps(q, 5).items()} == ref

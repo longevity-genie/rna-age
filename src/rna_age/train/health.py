@@ -117,7 +117,11 @@ def _category_gaps(p: pl.DataFrame, min_per_group: int) -> dict[str, np.ndarray]
         else:
             c = cases.filter(pl.col("category") == cat)
         cs = c.group_by("study_id").agg(case_gap=pl.col("gap").mean(), n_case=pl.len())
-        j = cs.join(ks, on="study_id").filter((pl.col("n_case") >= min_per_group) & (pl.col("n_ctrl") >= min_per_group))
+        j = (
+            cs.join(ks, on="study_id")
+            .filter((pl.col("n_case") >= min_per_group) & (pl.col("n_ctrl") >= min_per_group))
+            .sort("study_id")  # group_by order is not fixed: the bootstrap resamples by position
+        )
         if j.height:
             out[cat] = np.stack([(j["case_gap"] - j["ctrl_gap"]).to_numpy(), j["n_case"].to_numpy()])
     return out
