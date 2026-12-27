@@ -60,6 +60,12 @@ def test_fig3(tmp_path: Path) -> None:
     comp = pl.DataFrame({"cases": ["all", "all"], "model": ["raw", "composition-adjusted"], "case_gap": [2.0, 1.5],
                          "ci_low": [1.0, 0.5], "ci_high": [3.0, 2.5], "studies": [4, 4]})  # fmt: skip
     _written(mf.fig3(mf.Fig3Data(per_study=None, categories=cats, seeds=seeds, composition=comp), out=tmp_path))
+    studies = pl.DataFrame({"category": ["all_aging_linked"] * 4, "study_id": list("ABCD"),  # synthetic
+                            "n_case": [5, 6, 7, 8], "n_ctrl": [5, 5, 5, 5], "gap": [-1.0, 1.0, 2.5, 4.0]})  # fmt: skip
+    draws = pl.DataFrame({"category": ["all_aging_linked"] * 50, "draw": list(range(50)),  # synthetic
+                          "gap": np.linspace(-1, 1, 50)})  # fmt: skip
+    _written(mf.fig3(mf.Fig3Data(per_study=studies, categories=cats, seeds=seeds, composition=comp,
+                                 null_draws=draws), out=tmp_path / "with"))  # fmt: skip
 
 
 def test_fig4(tmp_path: Path) -> None:

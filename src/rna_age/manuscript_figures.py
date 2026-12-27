@@ -441,10 +441,11 @@ def fig2(d: Fig2Data, out: Path = OUT, min_samples: int = 20) -> list[Path]:
 
 @dataclass
 class Fig3Data:
-    per_study: pl.DataFrame | None  # none on disk: health.py writes only pooled category gaps
+    per_study: pl.DataFrame | None  # category, study_id, n_case, n_ctrl, gap (health clock); None before health-eval wrote it
     categories: pl.DataFrame  # clock, category, studies, cases, within_study_gap, ci_low, ci_high, null_mean, null_p
     seeds: pl.DataFrame  # label, within_study_gap, ci_low, ci_high (aging-linked)
     composition: pl.DataFrame  # cases, model, case_gap, ci_low, ci_high, studies
+    null_draws: pl.DataFrame | None = None  # category, draw, gap (health clock's label shuffles); None if not on disk
 
 
 def load_fig3() -> Fig3Data:
@@ -457,7 +458,9 @@ def load_fig3() -> Fig3Data:
     - ``deconv_gap_20261110-1439-health-mlp-rank1-head-s0.parquet`` and ``..._aging.parquet`` (``rna-age
       deconv-gap``): blood gap before and after removing estimated PBMC composition, for the health-aware MLP
       (the health clock itself has no composition-adjusted table).
-    - Per-study gaps: no table (``evaluate_health`` keeps them in memory only)."""
+    - ``health_20261112-0022-ens-atlasft-rank1-3s_pred_studies.parquet`` and ``..._pred_null_draws.parquet``: the
+      health clock's per-study gaps and every label shuffle's mean gap, written by ``evaluate_health`` since the
+      per-study change; a placeholder panel and the null's mean are drawn while they are absent."""
     cats = pl.concat([
         pl.read_parquet(SUMMARY / f"health_{HEALTH}_pred_null.parquet").with_columns(clock=pl.lit("health clock")),
         pl.read_parquet(SUMMARY / f"health_{HEADLINE}_pred_null.parquet").with_columns(clock=pl.lit("plain clock")),
@@ -469,7 +472,10 @@ def load_fig3() -> Fig3Data:
     seeds.append(cats.filter((pl.col("clock") == "health clock") & (pl.col("category") == "all_aging_linked"))
                  .select("within_study_gap", "ci_low", "ci_high").with_columns(label=pl.lit("mean of 3 seeds")))  # fmt: skip
     comp = pl.concat([pl.read_parquet(SUMMARY / f"deconv_gap_{DECONV_RUN}{s}.parquet") for s in ("", "_aging")])
-    return Fig3Data(per_study=None, categories=cats, seeds=pl.concat(seeds),
+    studies = SUMMARY / f"health_{HEALTH}_pred_studies.parquet"
+    draws = SUMMARY / f"health_{HEALTH}_pred_null_draws.parquet"
+    return Fig3Data(per_study=pl.read_parquet(studies) if studies.exists() else None, categories=cats,
+                    seeds=pl.concat(seeds), null_draws=pl.read_parquet(draws) if draws.exists() else None,
                     composition=comp.select("cases", "model", "case_gap", "ci_low", "ci_high", "studies"))  # fmt: skip
 
 
@@ -488,6 +494,12 @@ def fig3(d: Fig3Data, out: Path = OUT) -> list[Path]:
         filled = np.array([rows[c]["null_p"] < 0.05 if c in rows else False for c in order])
         _forest(ax, y + dy, g, lo, hi, color, marker, filled, label=clock)
         nm = np.array([rows[c]["null_mean"] if c in rows else np.nan for c in order])
+        if clock == "health clock" and d.null_draws is not None:  # the null's 95 % range as a grey band
+            for yi, c in zip(y + dy, order, strict=True):
+                v = d.null_draws.filter(pl.col("category") == c)["gap"].to_numpy()
+                if len(v):
+                    a, b = np.percentile(v, [2.5, 97.5])
+                    ax.fill_betweenx([yi - 0.08, yi + 0.08], a, b, color=INK2, alpha=0.18, linewidth=0, zorder=1)
         ax.scatter(nm, y + dy, marker="|", s=40, color=INK2, zorder=4, linewidths=1.0,
                    label="label-shuffle null mean" if clock == "health clock" else None)  # fmt: skip
     _zero(ax)
@@ -509,9 +521,20 @@ def fig3(d: Fig3Data, out: Path = OUT) -> list[Path]:
     _label(ax, "a", dx=-0.02)
 
     ax = fig.add_subplot(gs[0, 1])
-    if d.per_study is None:
-        placeholder(ax, "Per-study gaps", "train/health.py writes only pooled\ncategories "
-                    "(health_<run>_pred_null.parquet),\nnot per-study case − control gaps")  # fmt: skip
+    ps = None if d.per_study is None else d.per_study.filter(pl.col("category") == "all_aging_linked").sort("gap")
+    if ps is None or ps.height == 0:
+        placeholder(ax, "Per-study gaps", "health_<run>_pred_studies.parquet\n(run rna-age health-eval again)")
+    else:
+        g = ps["gap"].to_numpy()
+        xs = np.arange(len(g))
+        ax.scatter(xs, g, s=10, color=S1, zorder=3)
+        ax.axhline(float(g.mean()), color=S1, linewidth=0.8, linestyle="--")
+        ax.axhline(0, color=INK2, linewidth=0.6)
+        ax.set_xticks([])
+        ax.set_xlabel(f"held-out studies, sorted ({len(g)})")
+        ax.set_ylabel("years")
+        ax.set_title(f"Health clock, aging-linked gap per study\n(dashed: mean, {g.mean():.2f} y)", fontweight="normal")
+        _plain(ax)
     _label(ax, "b", dx=-0.02)
 
     ax = fig.add_subplot(gs[1, 1])

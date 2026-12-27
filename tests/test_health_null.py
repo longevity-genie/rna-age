@@ -33,3 +33,17 @@ def test_shuffle_destroys_a_real_gap():
     rng = np.random.default_rng(1)
     null = [_category_gaps(permute_within_study(p, rng), 5)["all"][0].mean() for _ in range(200)]
     assert obs > 4.9 and abs(np.mean(null)) < 1.0 and max(null) < obs
+
+
+def test_study_gaps_are_the_rows_behind_category_gaps():
+    from rna_age.train.health import study_gaps
+
+    p = _table(2.0)
+    rows = study_gaps(p, 5)
+    pooled = _category_gaps(p, 5)
+    for cat, (d, n_case) in pooled.items():
+        r = rows.filter(pl.col("category") == cat)
+        assert r.height == len(d)
+        assert np.allclose(np.sort(r["gap"].to_numpy()), np.sort(d))
+        assert r["n_case"].sum() == n_case.sum()
+    assert study_gaps(p, 13).height == 0  # no study has 13 cases

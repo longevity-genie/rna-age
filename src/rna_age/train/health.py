@@ -123,6 +123,28 @@ def _category_gaps(p: pl.DataFrame, min_per_group: int) -> dict[str, np.ndarray]
     return out
 
 
+def study_gaps(p: pl.DataFrame, min_per_group: int) -> pl.DataFrame:
+    """The rows behind :func:`_category_gaps`: per category and study, the mean case gap minus the mean control gap,
+    with the counts, over studies with at least ``min_per_group`` of both (for plots of per-study gaps)."""
+    cases = p.filter(pl.col("group") == "case")
+    ks = p.filter(pl.col("group") == "control").group_by("study_id").agg(ctrl_gap=pl.col("gap").mean(), n_ctrl=pl.len())
+    parts = []
+    for cat in ["all_aging_linked", "all", *sorted(cases["category"].unique().drop_nulls().to_list())]:
+        if cat == "all":
+            c = cases
+        elif cat == "all_aging_linked":
+            c = cases.filter(pl.col("category").is_in(list(AGING_LINKED)))
+        else:
+            c = cases.filter(pl.col("category") == cat)
+        cs = c.group_by("study_id").agg(case_gap=pl.col("gap").mean(), n_case=pl.len())
+        j = cs.join(ks, on="study_id").filter((pl.col("n_case") >= min_per_group) & (pl.col("n_ctrl") >= min_per_group))
+        parts.append(j.select(pl.lit(cat).alias("category"), "study_id", "n_case", "n_ctrl",
+                              (pl.col("case_gap") - pl.col("ctrl_gap")).alias("gap")))  # fmt: skip
+    schema = {"category": pl.String, "study_id": pl.String, "n_case": pl.UInt32, "n_ctrl": pl.UInt32, "gap": pl.Float64}
+    parts = [x.cast(schema) for x in parts if x.height]  # type: ignore[arg-type]
+    return pl.concat(parts).sort("category", "study_id") if parts else pl.DataFrame(schema=schema)
+
+
 def permute_within_study(p: pl.DataFrame, rng: np.random.Generator) -> pl.DataFrame:
     """The case/control labels (with their categories) shuffled among each study's samples: the null where the
     model's gap has nothing to do with disease. Every study keeps its own numbers of cases and controls."""
@@ -169,8 +191,18 @@ def evaluate_health(run_id: str, score: str = "pred", min_per_group: int = 5, pe
     out = pl.DataFrame(rows)
     test_ctrl = p.filter((pl.col("split") == "test") & (pl.col("group") == "control"))
     out = out.with_columns(control_test_mae=pl.lit(float((test_ctrl[score] - test_ctrl["age_years"]).abs().mean())))
-    path = OUTPUT / "summary" / f"health_{run_id}_{score}{'_null' if permutations else ''}.parquet"
-    out.write_parquet(path)
+    stem = OUTPUT / "summary" / f"health_{run_id}_{score}"
+    out.write_parquet(f"{stem}{'_null' if permutations else ''}.parquet")
+    # per-study gaps and, with permutations, every shuffle's mean gap (figure 3 draws both)
+    study_gaps(p, min_per_group).with_columns(run_id=pl.lit(run_id), score=pl.lit(score)).write_parquet(
+        f"{stem}_studies.parquet"
+    )
+    if permutations:
+        pl.DataFrame(
+            [{"run_id": run_id, "score": score, "category": k, "draw": i, "gap": g}
+             for k, v in nulls.items() for i, g in enumerate(v)],
+            schema={"run_id": pl.String, "score": pl.String, "category": pl.String, "draw": pl.Int64, "gap": pl.Float64},
+        ).write_parquet(f"{stem}_null_draws.parquet")  # fmt: skip
     return out
 
 
