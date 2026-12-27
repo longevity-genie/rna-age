@@ -430,7 +430,7 @@ before any gap was computed; only arm sizes, ages, labels, timepoints and splits
 ## RM13 — A manuscript draft of the results (plan line 5)
 
 **State:** unattended, ETA 2027-01-08 for draft v0.2 (prose for every section, methods from the code, seven
-figures each from its own script; about 25% ready on 2026-12-23); after RM33's second cohorts (default of desk
+figures each from its own script; about 45% ready on 2026-12-27: methods 4.1-4.3 and the cell-type age gaps drafted, results 2.8 in prose; next: results 2.1-2.7 in prose, then the seven figure scripts); RM33's second cohorts done (default of desk
 #23 applied 2026-11-13; draft v0.1 kept outside git, the repository being public; where it goes: desk #23) · **Owner:** lead
 
 Outline, methods and figures regenerated from the recorded runs (D4 clean table, D6 health clock, RM10 tests),
