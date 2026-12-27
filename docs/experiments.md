@@ -1399,3 +1399,30 @@ bulk-controls-score 7039832 (10 s), `sys-gap --cohorts pd2 --guards` 7039833 (2 
   The sarcopenia contrasts (GSE111016, GSE167186) keep their numbers; only their covariate label now reads
   "age+age2 (one sex)", since both series are one sex. Down syndrome (GSE190125) is identical.
   `sys_gap_type` gains a `test_retest` column. The verdicts against the pre-registration are the lead's to read.
+
+### 2026-12-27 09:50 · Manuscript numbers on the clean table: ridge baseline, tAge, ClockBase, health gap with shuffles
+Asked by the lead for the draft (#rna-age > manuscript). CPU jobs at e9a0435 (d180a79 for the health job).
+
+- **Ridge baseline, 20,000 most variable genes, Horvath age transform** (`baseline --model ridge --n-genes 20000
+  --transform horvath`, run 20261227-0940-ridge-hvg20000-gtexmid-horvath, job 7051045, 7 min, 8 cores, 128 GB): alpha
+  1000 chosen on validation (11.46 y). Test MAE 10.36 y on 8,843 exact-age samples, r 0.78; on ARCHS4 test alone MAE
+  10.40 y, r 0.78. It replaces the pre-cleanup 12.6 y. The run reports no training-median reference.
+- **Headline clock (20261111-0747-ens-mlp3t2-plus-atlasft2) against tAge** (jobs 7051046, 7051047; tAge predictions
+  read from the saved cache). The metric is the correlation of each prediction's deviation from its tissue stratum's
+  mean with the age deviation (higher is better):
+
+| test set | samples | headline clock | tAge, scaled | tAge, YuGene |
+|---|---|---|---|---|
+| ARCHS4 test | 8,547 | 0.722 | 0.333 | 0.337 |
+| ARCHS4 test, series outside tAge's training | 8,465 | 0.720 | 0.330 | 0.334 |
+| GTEx test | 2,926 | 0.751 | 0.316 | 0.284 |
+
+- **Headline clock against ClockBase** (job 7051048), 17,415 samples in 267 studies, same metric: headline clock 0.726,
+  ClockBase Human Hazard Clock 0.310, Human Chronological Age Clock 0.236.
+- **Health gap of the atlas fine-tune ensemble with 200 label shuffles** (`health-eval
+  20261112-0022-ens-atlasft-rank1-3s --permutations 200`, job 7051073, 15 s): it now also writes the per-study gaps
+  (`..._pred_studies.parquet`) and the 200 shuffle values (`..._pred_null_draws.parquet`). The pooled table is not
+  byte-identical to the committed one: every gap and every shuffle p-value is the same, but the bootstrap interval
+  moved in five of ten categories by up to 0.27 y. The widest change is autoimmune and inflammatory, 1.68 to 7.67 y
+  before and 1.56 to 7.94 y now; all aging-linked went from 1.24 to 4.74 y to 1.14 to 4.81 y. No interval crosses zero
+  that did not before.
