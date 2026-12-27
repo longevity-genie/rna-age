@@ -4,6 +4,23 @@ The state the lead's last holder left. State, not rules: the rules are the primi
 the kit's role `classes/lead/LEAD.md`.
 Diary: `LEAD_DIARY.md` beside this file, one line a day.
 
+## 2026-12-27 20:05
+
+- Done this session: bootstrap-order fix in health-eval (3a15212, test fails on the old code), figure 2b on the
+  headline clock's tAge/ClockBase tables (1ae8cb8), ROADMAP manuscript line (8496283). Draft (local,
+  git-ignored): 2.2 on the clean test set (ridge 10.36 y, training median 38 y → 18.7 y computed from the ridge run's
+  predictions), abstract rewritten, discussion in prose; a fresh reader checked about 60 numbers (56 matched) and its
+  model-attribution findings are fixed (NCBI external test is the RM7 ensemble at 21ef01b, not the headline; stage and
+  interventions are earlier health ensembles). Backups of the draft before edits in this session's scratchpad.
+- Next, in order:
+  1. When the runner reports jobs 7055710 (health ensemble) and 7055711 (plain headline) at 3a15212 and its repeat
+     check: put the new aging-linked interval into the abstract and section 2.3 (both still read 1.24 to 4.74 /
+     1.2 to 4.7), rerun `rna-age manuscript-figures`, look at figure 3; then rename the draft v0.2, set the manuscript
+     item's state, post a milestone line.
+  2. Draft is local only; the base rule asks expensive work on a private remote, while desk #23's update said a
+     private repository waits on Anton's word. Not resolved: leave it, raise it with the v0.2 milestone.
+- Everything below from 19:35 still holds except steps 1-3 there (1 and 2 done; 3 done but the interval).
+
 ## 2026-12-27 19:35 (before a reset)
 
 - Open plan items with ETAs:
