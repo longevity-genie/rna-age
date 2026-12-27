@@ -857,7 +857,7 @@ def _score_cellxgene(base: dict, groups: pl.DataFrame, extra: pl.DataFrame, onto
 
 # ------------------------------------------------------------------ bulk (ARCHS4 in samples_all)
 
-BULK_DROP = ["single_cell", "tumor", "cell_line", "stem_or_organoid", "cancer_patient", "prenatal"]
+BULK_DROP = ["single_cell", "small_rna", "tumor", "cell_line", "stem_or_organoid", "cancer_patient", "prenatal"]
 
 
 def bulk_donors(samples: pl.DataFrame) -> pl.DataFrame:

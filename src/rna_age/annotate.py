@@ -71,7 +71,8 @@ def normalise_sex(expr: pl.Expr) -> pl.Expr:
 def add_flags(df: pl.DataFrame, fields: str = "fields", text: str = "text") -> pl.DataFrame:
     """Add sex, tissue, cell_type, disease, donor_id, is_healthy, is_tumor, is_cell_line and exclude_reason.
 
-    ``exclude_reason`` is set in priority order: non_human, single_cell, cell_line, stem_or_organoid,
+    ``exclude_reason`` is set in priority order: a reason the source set first (ARCHS4: non_human, single_cell,
+    small_rna), then single_cell, cell_line, stem_or_organoid,
     prenatal, tumor, cancer_patient; null = eligible for age training (when the sample also has an age).
     """
     t = pl.col(text)

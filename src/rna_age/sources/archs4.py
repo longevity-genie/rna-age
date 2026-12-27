@@ -140,6 +140,13 @@ def single_cell_series(meta: pl.DataFrame, threshold: float = SC_SERIES_MEDIAN) 
     return set(st.filter(pl.col("med") > threshold)["sid"].drop_nulls().to_list())
 
 
+def small_rna(columns: list[str]) -> pl.Expr:
+    """Size-fractionated (small-RNA) libraries: miRNA-scale reads that a gene-level clock does not read (RM38)."""
+    if "library_selection" not in columns:
+        return pl.lit(False)
+    return pl.col("library_selection").str.contains("(?i)size fractionation").fill_null(False)
+
+
 def parse_metadata(meta: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Samples whose characteristics carry a donor age (schema-conformed, with flags), plus an audit table."""
     m = meta.with_columns(
@@ -197,6 +204,8 @@ def parse_metadata(meta: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
         .then(pl.lit("non_human"))
         .when(sc)
         .then(pl.lit("single_cell"))
+        .when(small_rna(df.columns))
+        .then(pl.lit("small_rna"))
     )
     df = add_flags(df)
     series = pl.col("series_id").str.replace_all(r"\s+", "").str.split(",")
