@@ -23,9 +23,11 @@ Only work that resumes from checkpoints goes there (preempted when the owners wa
 a GPU job that evaluates every N steps adds `; next=<what, at which step, ~HH:MM>` to its comment and keeps it
 current with `scontrol update`, like eta; eta comes from the measured rate, not `?`.
 
-## Running (2026-11-12 00:27 CET)
+## Running (2026-12-27 21:50 CET)
 
-Nothing. RM1 finished (75f72cd); both GPU slots left free on the lead's word until Anton decides on KronLSTM
+Nothing. Last: the lead's manuscript runs (6b00053, b4e9da1) and second cohorts (f488f7b).
+
+Earlier (2026-11-12): nothing. RM1 finished (75f72cd); both GPU slots left free on the lead's word until Anton decides on KronLSTM
 (default stop, 2026-11-12). The seat's jobs watcher (`[seat.runner.watch.jobs]`) follows any new rna-age-* job.
 
 ## Cluster facts found by trial
@@ -40,6 +42,7 @@ Nothing. RM1 finished (75f72cd); both GPU slots left free on the lead's word unt
 | jobs starting together on one node race for card 0 (a job shows on its card only after loading data); fixed with a lock and per-card claims in `slurm/job.sbatch` (937866e) | 2026-11-11 05:40 | was on its unchecked list |
 | `scontrol update JobId= Comment=` works on one's own running job; `sacct` keeps no comment | rule came from the rigger | yes |
 | one 2080 Ti node has a dead card (NVML "Unknown Error", 2026-12-13; node and card in the rigger's post, not here): `slurm/job.sbatch` picks the first card with no process and may land there; fixed: it skips a card `nvidia-smi` cannot read (lead, 212d4f6) | found by the rigger | yes |
+| two compute nodes misbehaved (one ran ~20x slow, one crashed a tool on good files; names in the rigger's post 655559939, not here): keep CPU jobs off them with `EXTRA=--exclude=...` until shown fine; on 2026-12-27 the tAge and ClockBase comparisons ran on one of them, from saved predictions, results match November | found by other seats | yes (rigger's post) |
 
 ## Open items
 
