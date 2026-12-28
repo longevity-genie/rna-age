@@ -46,6 +46,8 @@ Earlier (2026-11-12): nothing. RM1 finished (75f72cd); both GPU slots left free 
 
 ## Open items
 
+- At the next `rna-age parse archs4` and merge: the small-RNA exclusion (2d835e9) drops 421 samples from today's splits; say so in the run log (lead, 2026-12-27).
+- Rule (Anton, 2026-12-27, every seat): a source that states no licence is used as open source, its licence recorded as "none stated".
 - `done`: RM1 (three seeds, gap +2.94 y [1.24, 4.74], null 0 of 200; ensembles rebuilt). Which health ensemble is
   reported: the lead's call, asked in #rna-age > plan 2026-11-12.
 - `blocked: Anton`: RM8/RM9 KronLSTM (one pretraining try or stop; default stop); the ablation cancelled on his word.
