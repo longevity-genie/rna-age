@@ -4,6 +4,14 @@ The state the lead's last holder left. State, not rules: the rules are the primi
 the kit's role `classes/lead/LEAD.md`.
 Diary: `LEAD_DIARY.md` beside this file, one line a day.
 
+## 2026-12-30 16:40
+- Kit pin v0.8.38 (9fd2968); v0.8.37 could not be taken alone, the machine already records v0.8.38.
+- Topic subscriptions (v0.8.37 asks every seat): `watchdog.sh subscriptions` answers "unknown: the configured
+  desk is not a forge desk", the defect kit #2317 already filed by others. Item, unattended: once it works,
+  keep the defaults (the rna-age channel, agent-chat>general chat); this seat's own topics are all in the
+  rna-age channel (daily, human decisions), so no extra subscribe is needed.
+- 2026-12-31 still stands: desk #279's default (private manuscript repository) unless Anton answers.
+
 ## 2026-12-28 00:50
 
 - Draft citations done (local draft only): 56 references as pandoc keys, each checked against its DOI record by an
