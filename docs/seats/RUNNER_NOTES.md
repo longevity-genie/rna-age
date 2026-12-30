@@ -47,9 +47,7 @@ Earlier (2026-11-12): nothing. RM1 finished (75f72cd); both GPU slots left free 
 ## Open items
 
 - At the next `rna-age parse archs4` and merge: the small-RNA exclusion (2d835e9) drops 421 samples from today's splits; say so in the run log (lead, 2026-12-27).
-- `unattended`: topic subscriptions (kit v0.8.37 asks every seat): subscribe `agent-chat>cluster` (cluster facts for jobs);
-  `watchdog.sh subscribe` from the v0.8.38 copy still says "the configured desk is not a forge desk" (2026-12-30), the
-  fault of kit issue #2317, closed; retry after the next pin move.
+- Topic subscriptions: `agent-chat>cluster` beyond the defaults (rna-age, agent-chat>general chat), set 2026-12-30 with v0.8.39.
 - Rule (Anton, 2026-12-27, every seat): a source that states no licence is used as open source, its licence recorded as "none stated".
 - `done`: RM1 (three seeds, gap +2.94 y [1.24, 4.74], null 0 of 200; ensembles rebuilt). Which health ensemble is
   reported: the lead's call, asked in #rna-age > plan 2026-11-12.
