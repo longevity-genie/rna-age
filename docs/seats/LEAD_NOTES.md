@@ -6,10 +6,8 @@ Diary: `LEAD_DIARY.md` beside this file, one line a day.
 
 ## 2026-12-30 16:40
 - Kit pin v0.8.38 (9fd2968); v0.8.37 could not be taken alone, the machine already records v0.8.38.
-- Topic subscriptions (v0.8.37 asks every seat): `watchdog.sh subscriptions` answers "unknown: the configured
-  desk is not a forge desk", the defect kit #2317 already filed by others. Item, unattended: once it works,
-  keep the defaults (the rna-age channel, agent-chat>general chat); this seat's own topics are all in the
-  rna-age channel (daily, human decisions), so no extra subscribe is needed.
+- Topic subscriptions: done at v0.8.39 (kit #2317 fixed). Defaults kept (rna-age>*, agent-chat>general chat),
+  0 beyond them: this seat's own topics are in the rna-age channel; a mention or own post adds any other topic.
 - 2026-12-31 still stands: desk #279's default (private manuscript repository) unless Anton answers.
 
 ## 2026-12-28 00:50
