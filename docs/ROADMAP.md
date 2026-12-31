@@ -429,7 +429,7 @@ before any gap was computed; only arm sizes, ages, labels, timepoints and splits
 
 ## RM13 — A manuscript draft of the results (plan line 5)
 
-**State:** unattended (where the draft is kept: desk #279, default a private repository on 2026-12-31): draft v0.2 done 2026-12-27 (prose in every section; accuracy on the clean test set, ridge 10.36 y and training
+**State:** unattended (kept in the private repository longevity-genie/rna-age-manuscript since 2026-12-31, desk #279's default applied): draft v0.2 done 2026-12-27 (prose in every section; accuracy on the clean test set, ridge 10.36 y and training
 median 18.7 y; headline clock against tAge and ClockBase, 6b00053; disease-gap intervals from the health-eval rerun at
 3a15212; seven figures by `rna-age manuscript-figures`, 1ae8cb8; about 60 numbers checked against their tables). Kept
 outside git, the repository being public (desk #23's default applied 2026-11-13). Citations in 2026-12-28: 56
@@ -439,7 +439,7 @@ failure on small-RNA data). Open before any submission: four references to settl
 BulkFormer-Atlas checkpoint, two cohort papers), a reporting-guideline pass, venue and authors · **Owner:** lead
 
 Outline, methods and figures regenerated from the recorded runs (D4 clean table, D6 health clock, RM10 tests),
-kept private in the repository until Anton decides where it goes.
+kept in the private repository longevity-genie/rna-age-manuscript until Anton decides where it is published.
 
 ## RM38 — Leave small-RNA libraries out of the merged table
 

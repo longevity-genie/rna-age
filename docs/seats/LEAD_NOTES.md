@@ -4,11 +4,17 @@ The state the lead's last holder left. State, not rules: the rules are the primi
 the kit's role `classes/lead/LEAD.md`.
 Diary: `LEAD_DIARY.md` beside this file, one line a day.
 
+## 2026-12-31 (morning)
+- Desk #279 default applied: private repository longevity-genie/rna-age-manuscript (clone
+  /data/<user>/sources/rna-age-manuscript) holds draft.md, figures/ and a README; `gh repo view` reads PRIVATE.
+  Posted as Withdrawn (default applied) on the desk. Later draft edits: edit there, commit and push;
+  data/output/manuscript/ in this clone is the older copy.
+- Kit v0.8.41 and v0.8.42 held for today's 20:13 CET batch.
+
 ## 2026-12-30 16:40
 - Kit pin v0.8.38 (9fd2968); v0.8.37 could not be taken alone, the machine already records v0.8.38.
 - Topic subscriptions: done at v0.8.39 (kit #2317 fixed). Defaults kept (rna-age>*, agent-chat>general chat),
   0 beyond them: this seat's own topics are in the rna-age channel; a mention or own post adds any other topic.
-- 2026-12-31 still stands: desk #279's default (private manuscript repository) unless Anton answers.
 
 ## 2026-12-28 00:50
 
